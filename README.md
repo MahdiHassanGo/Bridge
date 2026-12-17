@@ -2,7 +2,38 @@
 
 **Team:** Team Lobsters | **Project ID:** KZ7-11 | **Team Leader:** Mahdi Hassan Noor Asif ([@MahdiHassanGo](https://github.com/MahdiHassanGo))
 
-> **Note:** This repository is currently initialized with the **project folder structure and collaboration docs only** (no application code yet). Each of the 6 team members will build their assigned modules on feature branches, merge into `dev` for Team Leader integration testing, and promote verified builds to `main`.
+> **Status:** Core infrastructure, PostgreSQL + Alembic migrations, JWT Auth/RBAC, and the Next.js workspace shell are initialized on `feature/auth-and-core` / `dev`. Teammates can branch off `dev` and build Features #1–#13 immediately.
+
+---
+
+## Local Setup (Quick Start)
+
+### 1. Database (PostgreSQL)
+Either run local PostgreSQL (`bridge` database on port `5432`), or start via Docker:
+```bash
+docker compose up -d db
+```
+
+### 2. Backend (FastAPI + Alembic)
+```bash
+cd backend
+cp .env.example .env
+uv venv .venv && uv pip install --python .venv/bin/python -e ".[dev]"
+.venv/bin/alembic upgrade head
+.venv/bin/uvicorn app.main:app --reload --port 8000
+```
+- API Docs: `http://localhost:8000/docs`
+- Backend Tests: `.venv/bin/pytest -v`
+
+### 3. Frontend (Next.js + Tailwind + TanStack Query + Zustand)
+```bash
+cd frontend
+cp .env.example .env.local
+npm install
+npm run dev
+```
+- App URL: `http://localhost:3000`
+- Frontend Tests: `npm test`
 
 ---
 

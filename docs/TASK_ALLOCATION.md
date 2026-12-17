@@ -15,7 +15,7 @@ This plan divides all **13 Core Features** and platform infrastructure across th
   - `frontend/src/app/(auth)/`, `frontend/src/components/layout/`, `frontend/src/features/auth/`, `frontend/src/features/notifications/`, `frontend/src/lib/`, `frontend/src/stores/`
   - `backend/app/core/`, `backend/app/realtime/`, `backend/alembic/`
   - `tests/e2e/`
-- **Suggested Branch Prefix:** `feature/asif-*`
+- **Assigned Feature Branches:** `feature/auth-and-core`, `feature/realtime-notifications`
 
 ---
 
@@ -27,7 +27,7 @@ This plan divides all **13 Core Features** and platform infrastructure across th
 - **Primary Folders:**
   - `frontend/src/app/(dashboard)/leads/`, `frontend/src/features/leads/`, `frontend/src/features/chat-to-lead/`
   - `backend/app/services/normalizers/`, `backend/app/services/ai/` (extraction service), `backend/tests/fixtures/` (30-conversation Bangla/Banglish/English test set)
-- **Suggested Branch Prefix:** `feature/m2-*`
+- **Assigned Feature Branches:** `feature/lead-management`, `feature/chat-to-lead`
 
 ---
 
@@ -40,7 +40,7 @@ This plan divides all **13 Core Features** and platform infrastructure across th
 - **Primary Folders:**
   - `frontend/src/app/(dashboard)/pipeline/`, `frontend/src/app/(dashboard)/quotations/`, `frontend/src/features/pipeline/`, `frontend/src/features/quotations/`, `frontend/src/features/lost-deals/`
   - `backend/app/services/pdf/`
-- **Suggested Branch Prefix:** `feature/m3-*`
+- **Assigned Feature Branches:** `feature/sales-pipeline`, `feature/quotation-generator`, `feature/lost-deal-analysis`
 
 ---
 
@@ -52,7 +52,7 @@ This plan divides all **13 Core Features** and platform infrastructure across th
 - **Primary Folders:**
   - `frontend/src/app/(dashboard)/follow-ups/`, `frontend/src/features/follow-ups/`, `frontend/src/features/communications/`
   - Corresponding `backend/app/api/v1/endpoints/`, `models/`, `schemas/`, `services/` files for tasks & communications
-- **Suggested Branch Prefix:** `feature/m4-*`
+- **Assigned Feature Branches:** `feature/follow-up-engine`, `feature/communication-history`
 
 ---
 
@@ -66,7 +66,7 @@ This plan divides all **13 Core Features** and platform infrastructure across th
 - **Primary Folders:**
   - `frontend/src/app/(dashboard)/assistant/`, `frontend/src/app/(dashboard)/todays-plan/`, `frontend/src/features/chatbot/`, `frontend/src/features/lead-scoring/`, `frontend/src/features/todays-plan/`, `frontend/src/features/summarizer/`
   - `backend/app/services/ai/` (chatbot, scoring, planner, summarizer)
-- **Suggested Branch Prefix:** `feature/m5-*`
+- **Assigned Feature Branches:** `feature/ai-chatbot`, `feature/lead-scoring`, `feature/todays-plan`, `feature/interaction-summarizer`
 
 ---
 
@@ -78,7 +78,7 @@ This plan divides all **13 Core Features** and platform infrastructure across th
 - **Primary Folders:**
   - `frontend/src/app/(dashboard)/overview/`, `frontend/src/app/(dashboard)/analytics/`, `frontend/src/features/analytics/`, `frontend/src/components/ui/`
   - `frontend/tests/`, `backend/tests/`
-- **Suggested Branch Prefix:** `feature/m6-*`
+- **Assigned Feature Branches:** `feature/sales-analytics`
 
 ---
 

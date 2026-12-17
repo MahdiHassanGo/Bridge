@@ -14,15 +14,16 @@
    - All 6 members open Pull Requests from their feature branches into `dev`.
    - The Team Leader reviews PRs, resolves integration issues, tests end-to-end on `dev`, and then promotes `dev` → `main`.
 
-3. **`feature/<member>-<scope>`** (or `fix/<member>-<scope>`)
-   - Every member creates branches **from `dev`** for each assigned task.
+3. **`feature/<feature-name>`** (or `fix/<feature-name>`)
+   - Every member creates branches **from `dev`** named after the feature they are implementing.
+   - See [TEAMMATE_GUIDE.md](../TEAMMATE_GUIDE.md) for the full list of 13 official feature branch names and conflict troubleshooting steps.
    - Examples:
-     - `feature/asif-core-realtime`
-     - `feature/m2-chat-to-lead`
-     - `feature/m3-pipeline-kanban`
-     - `feature/m4-followups-timeline`
-     - `feature/m5-ai-todays-plan`
-     - `feature/m6-analytics-dashboard`
+     - `feature/auth-and-core`
+     - `feature/chat-to-lead`
+     - `feature/sales-pipeline`
+     - `feature/follow-up-engine`
+     - `feature/todays-plan`
+     - `feature/sales-analytics`
 
 ---
 
@@ -33,20 +34,20 @@
 git checkout dev
 git pull origin dev
 
-# 2. Create a new feature branch for your assigned task
-git checkout -b feature/<your-name>-<task>
+# 2. Create a new feature branch for your assigned feature
+git checkout -b feature/<feature-name>
 
 # 3. Work only inside your assigned folders (see docs/TASK_ALLOCATION.md)
 # 4. Commit with clear messages
 git add <your-files>
-git commit -m "feat(<module>): <short description>"
+git commit -m "feat(<feature-name>): <short description>"
 
-# 5. Rebase or merge latest dev before pushing
+# 5. Sync latest dev before pushing
 git fetch origin
-git rebase origin/dev
+git merge origin/dev
 
 # 6. Push your branch and open a PR targeting `dev`
-git push -u origin feature/<your-name>-<task>
+git push -u origin feature/<feature-name>
 ```
 
 ---

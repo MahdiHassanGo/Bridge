@@ -76,6 +76,9 @@ Bridge/
 
 - `main` — Production-ready, fully tested branch (Team Leader only).
 - `dev` — Integration & testing branch (Team Leader merges and verifies member PRs here).
-- `feature/<member>-<module>` — Individual member working branches branched off `dev`.
+- `feature/<feature-name>` — Feature branches branched off `dev` (e.g. `feature/chat-to-lead`, `feature/sales-pipeline`).
 
-See [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) and [docs/TASK_ALLOCATION.md](docs/TASK_ALLOCATION.md) for the complete 6-person handover plan.
+**Start here:**
+- **[TEAMMATE_GUIDE.md](TEAMMATE_GUIDE.md)** — Official feature branch names, PR instructions, and merge conflict troubleshooting
+- [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) — Team Leader & branching workflow
+- [docs/TASK_ALLOCATION.md](docs/TASK_ALLOCATION.md) — 6-person feature & folder handover plan

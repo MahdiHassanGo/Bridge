@@ -18,7 +18,8 @@ target_metadata = Base.metadata
 
 
 def get_database_url() -> str:
-    return get_settings().DATABASE_URL
+    # Callers (e.g. the migration test) may override the URL via Config.set_main_option.
+    return config.get_main_option("sqlalchemy.url") or get_settings().DATABASE_URL
 
 
 def run_migrations_offline() -> None:

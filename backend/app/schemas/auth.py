@@ -31,6 +31,7 @@ class UserRead(BaseModel):
     full_name: str
     role: UserRole
     is_active: bool
+    team_id: uuid.UUID | None = None
     created_at: datetime
 
 

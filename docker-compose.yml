@@ -1,6 +1,7 @@
 services:
   db:
-    image: postgres:16-alpine
+    # PostgreSQL 18 (native uuidv7()) with the pgvector extension preinstalled.
+    image: pgvector/pgvector:pg18
     container_name: bridge-postgres
     environment:
       POSTGRES_USER: postgres
@@ -9,7 +10,15 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - bridge_pgdata:/var/lib/postgresql/data
+      # PG 18+ images store data under /var/lib/postgresql/<major>/docker, so mount the parent dir.
+      - bridge_pgdata18:/var/lib/postgresql
+      # Runs once on first init: creates the bridge_test database used by pytest.
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d bridge"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 volumes:
-  bridge_pgdata:
+  bridge_pgdata18:

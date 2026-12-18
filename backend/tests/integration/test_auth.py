@@ -2,6 +2,7 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import hash_password
+from app.models.team import Team
 from app.models.user import User, UserRole
 
 
@@ -74,19 +75,21 @@ async def test_invalid_credentials_and_unauthenticated_me(client: AsyncClient) -
 
 
 async def test_rbac_users_list(client: AsyncClient, db_session: AsyncSession) -> None:
-    sales_rep = User(
-        email="rep@example.com",
-        full_name="Sales Rep",
-        hashed_password=hash_password("Password123!"),
-        role=UserRole.SALES_REP,
-    )
     manager = User(
         email="manager@example.com",
         full_name="Sales Manager",
         hashed_password=hash_password("Password123!"),
         role=UserRole.MANAGER,
     )
-    db_session.add_all([sales_rep, manager])
+    team = Team(name="Dhaka North", lead=manager)
+    sales_rep = User(
+        email="rep@example.com",
+        full_name="Sales Rep",
+        hashed_password=hash_password("Password123!"),
+        role=UserRole.SALES_REP,
+        team=team,
+    )
+    db_session.add_all([manager, team, sales_rep])
     await db_session.commit()
 
     rep_login = await client.post(

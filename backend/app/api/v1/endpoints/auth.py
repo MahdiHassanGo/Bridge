@@ -51,11 +51,11 @@ async def read_current_user(
 @router.get(
     "/users",
     response_model=list[UserRead],
-    summary="List active team members (Manager or Admin only)",
+    summary="List active users: all for Admin, own teams for Manager",
 )
 async def read_team_users(
-    _: ManagerOrAdmin,
+    current_user: ManagerOrAdmin,
     db: DbSession,
 ) -> list[UserRead]:
-    users = await list_active_users(db)
+    users = await list_active_users(db, current_user)
     return [UserRead.model_validate(user) for user in users]

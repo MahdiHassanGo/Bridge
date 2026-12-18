@@ -14,6 +14,7 @@ describe("useAuthStore", () => {
       full_name: "Mahdi Hassan Noor Asif",
       role: "admin" as const,
       is_active: true,
+      team_id: null,
       created_at: "2026-12-17T00:00:00Z",
     };
 

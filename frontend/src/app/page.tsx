@@ -1,22 +1,13 @@
-"use client";
+import type { Metadata } from "next";
+import { LandingPage } from "@/features/landing/components/LandingPage";
 
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { useAuthStore } from "@/stores/auth-store";
+export const metadata: Metadata = {
+  title: "Bridge CRM | Request a demo",
+  description:
+    "Bridge keeps every lead, conversation and result in one place, so your sales team always knows who to call next.",
+  icons: { icon: "/landing/icon.svg" },
+};
 
 export default function HomePage() {
-  const router = useRouter();
-  const token = useAuthStore((state) => state.token);
-  const hasHydrated = useAuthStore((state) => state.hasHydrated);
-
-  useEffect(() => {
-    if (!hasHydrated) return;
-    router.replace(token ? "/overview" : "/login");
-  }, [hasHydrated, token, router]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500">
-      Loading Bridge...
-    </div>
-  );
+  return <LandingPage />;
 }

@@ -117,6 +117,7 @@ function startScene(
     const context = canvas.getContext("webgl2", {
       alpha: true,
       antialias: true,
+      powerPreference: "high-performance",
     });
     if (!context) return stop();
     try {

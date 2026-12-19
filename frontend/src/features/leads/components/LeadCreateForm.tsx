@@ -86,81 +86,81 @@ export function LeadCreateForm({ onCreated, onCancel }: LeadCreateFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-4"
+      className="flex min-h-0 flex-1 flex-col"
       aria-label="New lead"
     >
-      <Input
-        label="Lead title"
-        name="title"
-        placeholder="3 bed flat in Dhanmondi"
-        value={title}
-        onChange={(event) => setTitle(event.target.value)}
-        minLength={2}
-        maxLength={200}
-        required
-      />
-
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5">
         <Input
-          label="Customer name"
-          name="full_name"
-          placeholder="Rahim Uddin"
-          value={fullName}
-          onChange={(event) => setFullName(event.target.value)}
+          label="Lead title"
+          name="title"
+          placeholder="3 bed flat in Dhanmondi"
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
           minLength={2}
-          maxLength={160}
+          maxLength={200}
           required
         />
-        <Input
-          label="Company"
-          name="company_name"
-          placeholder="Optional"
-          value={companyName}
-          onChange={(event) => setCompanyName(event.target.value)}
-          maxLength={200}
-        />
-        <Input
-          label="Phone"
-          name="phone"
-          type="tel"
-          placeholder="01712-345678"
-          value={phone}
-          onChange={(event) => setPhone(event.target.value)}
-          onBlur={() => setCheckedPhone(looksLikePhone(phone) ? phone.trim() : "")}
-          maxLength={32}
-        />
-        <Input
-          label="Email"
-          name="email"
-          type="email"
-          placeholder="Optional"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          onBlur={() => setCheckedEmail(looksLikeEmail(email) ? email.trim() : "")}
-        />
-      </div>
 
-      {duplicates.length > 0 ? (
-        <div
-          role="status"
-          className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
-        >
-          <p className="font-medium">
-            This phone or email is already in the CRM. You can still save.
-          </p>
-          <ul className="mt-1 list-disc pl-5">
-            {duplicates.map((match) => (
-              <li key={match.contact_id}>
-                {match.full_name}
-                {match.company_name ? `, ${match.company_name}` : ""}
-                {match.owner_name ? ` (owner: ${match.owner_name})` : ""}
-              </li>
-            ))}
-          </ul>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            label="Customer name"
+            name="full_name"
+            placeholder="Rahim Uddin"
+            value={fullName}
+            onChange={(event) => setFullName(event.target.value)}
+            minLength={2}
+            maxLength={160}
+            required
+          />
+          <Input
+            label="Company"
+            name="company_name"
+            placeholder="Optional"
+            value={companyName}
+            onChange={(event) => setCompanyName(event.target.value)}
+            maxLength={200}
+          />
+          <Input
+            label="Phone"
+            name="phone"
+            type="tel"
+            placeholder="01712-345678"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            onBlur={() => setCheckedPhone(looksLikePhone(phone) ? phone.trim() : "")}
+            maxLength={32}
+          />
+          <Input
+            label="Email"
+            name="email"
+            type="email"
+            placeholder="Optional"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            onBlur={() => setCheckedEmail(looksLikeEmail(email) ? email.trim() : "")}
+          />
         </div>
-      ) : null}
 
-      <div className="grid gap-4 md:grid-cols-3">
+        {duplicates.length > 0 ? (
+          <div
+            role="status"
+            className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
+          >
+            <p className="font-medium">
+              This phone or email is already in the CRM. You can still save.
+            </p>
+            <ul className="mt-1 list-disc pl-5">
+              {duplicates.map((match) => (
+                <li key={match.contact_id}>
+                  {match.full_name}
+                  {match.company_name ? `, ${match.company_name}` : ""}
+                  {match.owner_name ? ` (owner: ${match.owner_name})` : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
         <SelectField
           label="Source"
           name="source_id"
@@ -174,36 +174,38 @@ export function LeadCreateForm({ onCreated, onCancel }: LeadCreateFormProps) {
             </option>
           ))}
         </SelectField>
-        <Input
-          label="Minimum budget (BDT)"
-          name="budget_min"
-          type="number"
-          min={0}
-          step="0.01"
-          value={budgetMin}
-          onChange={(event) => setBudgetMin(event.target.value)}
-        />
-        <Input
-          label="Maximum budget (BDT)"
-          name="budget_max"
-          type="number"
-          min={0}
-          step="0.01"
-          value={budgetMax}
-          onChange={(event) => setBudgetMax(event.target.value)}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            label="Minimum budget (BDT)"
+            name="budget_min"
+            type="number"
+            min={0}
+            step="0.01"
+            value={budgetMin}
+            onChange={(event) => setBudgetMin(event.target.value)}
+          />
+          <Input
+            label="Maximum budget (BDT)"
+            name="budget_max"
+            type="number"
+            min={0}
+            step="0.01"
+            value={budgetMax}
+            onChange={(event) => setBudgetMax(event.target.value)}
+          />
+        </div>
+
+        <TextareaField
+          label="Requirements"
+          name="requirements"
+          placeholder="What the customer is looking for"
+          value={requirements}
+          onChange={(event) => setRequirements(event.target.value)}
+          maxLength={5000}
         />
       </div>
 
-      <TextareaField
-        label="Requirements"
-        name="requirements"
-        placeholder="What the customer is looking for"
-        value={requirements}
-        onChange={(event) => setRequirements(event.target.value)}
-        maxLength={5000}
-      />
-
-      <div className="flex justify-end gap-2">
+      <div className="flex justify-end gap-2 border-t border-slate-200 px-6 py-4">
         <Button type="button" variant="secondary" onClick={onCancel}>
           Cancel
         </Button>

@@ -1,5 +1,6 @@
 import {
   type InfiniteData,
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -39,12 +40,15 @@ export function useLeadsQuery(filters: LeadFilters) {
         `${LEADS_PATH}${buildQuery({
           q: filters.q.trim(),
           status: filters.status,
+          source_id: filters.source_id,
+          owner_id: filters.owner_id,
           cursor: pageParam,
           limit: PAGE_SIZE,
         })}`,
       ),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.next_cursor,
+    placeholderData: keepPreviousData,
   });
 }
 

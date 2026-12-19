@@ -95,6 +95,9 @@ export interface LeadUpdateRequest {
 export interface LeadFilters {
   q: string;
   status: LeadStatus | "";
+  /** Empty text means no filter. */
+  source_id: string;
+  owner_id: string;
 }
 
 export interface DuplicateMatch {

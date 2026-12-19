@@ -104,8 +104,8 @@ class Activity(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
         ForeignKey("contacts.id", ondelete="CASCADE")
     )
     lead_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("leads.id", ondelete="CASCADE"))
-    # FKs to deals, tasks, and conversation_imports are added by their respective migrations.
-    deal_id: Mapped[uuid.UUID | None] = mapped_column()
+    # FKs to tasks, and conversation_imports are added by their respective migrations.
+    deal_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("deals.id", ondelete="CASCADE"))
     task_id: Mapped[uuid.UUID | None] = mapped_column()
     conversation_import_id: Mapped[uuid.UUID | None] = mapped_column()
 

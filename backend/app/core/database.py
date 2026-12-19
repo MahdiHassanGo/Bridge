@@ -24,10 +24,16 @@ class Base(DeclarativeBase):
 
 settings = get_settings()
 
+# Neon `-pooler` uses PgBouncer transaction mode, incompatible with asyncpg prepared statements.
+engine_connect_args = (
+    {"statement_cache_size": 0} if "-pooler" in settings.DATABASE_URL else {}
+)
+
 engine = create_async_engine(
     settings.DATABASE_URL,
     echo=False,
     pool_pre_ping=True,
+    connect_args=engine_connect_args,
 )
 
 AsyncSessionLocal = async_sessionmaker(

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -18,6 +19,7 @@ const FEATURE_BRANCHES = [
   { name: "Today's Plan", branch: "feature/todays-plan", route: "/todays-plan" },
   { name: "Follow-Up & Task Engine", branch: "feature/follow-up-engine", route: "/follow-ups" },
   { name: "Quotations & Proposals", branch: "feature/quotation-generator", route: "/quotations" },
+  { name: "Lost Deal Analysis", branch: "Tahsan", route: "/lost-deals" },
   { name: "Sales Analytics", branch: "feature/sales-analytics", route: "/analytics" },
   { name: "CRM AI Assistant", branch: "feature/ai-chatbot", route: "/assistant" },
 ] as const;
@@ -95,7 +97,7 @@ export default function OverviewPage() {
               className="flex flex-col justify-between gap-2 py-3 sm:flex-row sm:items-center"
             >
               <div>
-                <p className="text-sm font-medium text-slate-800">{item.name}</p>
+                <p className="text-sm font-medium text-slate-800">{item.route === "/lost-deals" ? <Link href={item.route} className="text-blue-700">{item.name}</Link> : item.name}</p>
                 <p className="font-mono text-xs text-slate-500">{item.route}</p>
               </div>
               <span className="font-mono text-xs text-slate-600">

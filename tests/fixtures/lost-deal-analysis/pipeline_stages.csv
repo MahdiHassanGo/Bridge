@@ -1,0 +1,8 @@
+id,pipeline_id,name,position,stage_type,win_probability,rotting_days,color,is_archived
+90673acf-a03d-5b1a-aefb-a4649779bc92,42104096-8094-5fc6-99bb-a92eb3e6ee12,New Lead,0,open,5,7,#64748B,false
+035281a3-f792-5ccf-8071-dfaa1f471455,42104096-8094-5fc6-99bb-a92eb3e6ee12,Contacted,1,open,15,10,#2563EB,false
+ace02212-b904-5744-bd3f-6a811a78d82b,42104096-8094-5fc6-99bb-a92eb3e6ee12,Qualified,2,open,35,14,#0D9488,false
+c821da90-8e6f-5bb8-b2cc-0c68edf4699b,42104096-8094-5fc6-99bb-a92eb3e6ee12,Proposal Sent,3,open,55,10,#7C3AED,false
+8fa08d1f-6ce0-5853-ad56-d3439033bd94,42104096-8094-5fc6-99bb-a92eb3e6ee12,Negotiation,4,open,75,7,#D97706,false
+b9916d0e-0388-563d-8d52-8101ececcd64,42104096-8094-5fc6-99bb-a92eb3e6ee12,Won,5,won,100,,#15803D,false
+743e9eac-444e-53a4-94e2-d89a5d515cb1,42104096-8094-5fc6-99bb-a92eb3e6ee12,Lost,6,lost,0,,#BE123C,false

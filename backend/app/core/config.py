@@ -26,6 +26,9 @@ class Settings(BaseSettings):
 
     CORS_ORIGINS: list[str] = ["http://localhost:3000"]
 
+    # Reverse proxies in front of the API that append to X-Forwarded-For. 0 ignores that header.
+    TRUSTED_PROXY_HOPS: int = 0
+
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: str | list[str]) -> list[str]:

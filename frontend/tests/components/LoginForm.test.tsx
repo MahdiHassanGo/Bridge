@@ -43,6 +43,7 @@ describe("LoginForm", () => {
             full_name: "Sales Rep",
             role: "sales_rep",
             is_active: true,
+            team_id: null,
             created_at: "2026-12-17T00:00:00Z",
           },
         }),

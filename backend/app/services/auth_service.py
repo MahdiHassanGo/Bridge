@@ -2,7 +2,9 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.access import visible_users_clause
 from app.core.security import create_access_token, hash_password, verify_password
+from app.models.mixins import utcnow
 from app.models.user import User, UserRole
 from app.schemas.auth import TokenResponse, UserLogin, UserRead, UserRegister
 
@@ -47,13 +49,18 @@ async def authenticate_user(db: AsyncSession, payload: UserLogin) -> TokenRespon
             detail="User account is inactive.",
         )
 
+    user.last_login_at = utcnow()
+    await db.commit()
+
     token = create_access_token(subject=str(user.id), role=user.role.value)
     return TokenResponse(access_token=token, user=UserRead.model_validate(user))
 
 
-async def list_active_users(db: AsyncSession) -> list[User]:
-    """Return all active users ordered by full name."""
-    result = await db.execute(
-        select(User).where(User.is_active.is_(True)).order_by(User.full_name.asc())
-    )
+async def list_active_users(db: AsyncSession, current_user: User) -> list[User]:
+    """Return active users visible to `current_user` (admins: all, team heads: their teams)."""
+    stmt = select(User).where(User.is_active.is_(True)).order_by(User.full_name.asc())
+    clause = visible_users_clause(current_user)
+    if clause is not None:
+        stmt = stmt.where(clause)
+    result = await db.execute(stmt)
     return list(result.scalars().all())

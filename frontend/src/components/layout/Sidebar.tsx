@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  TrendingDown,
   Bot,
   CalendarClock,
   FileSpreadsheet,
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { href: "/follow-ups", label: "Follow-Ups", icon: CalendarClock },
   { href: "/communications", label: "Communications", icon: MessageSquare },
   { href: "/quotations", label: "Quotations", icon: FileSpreadsheet },
+  { href: "/lost-deals", label: "Lost Deals", icon: TrendingDown },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/assistant", label: "CRM Assistant", icon: Bot },
 ] as const;

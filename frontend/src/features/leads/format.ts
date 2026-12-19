@@ -59,6 +59,22 @@ export function formatBudget(
   return "Not set";
 }
 
+/** Format an API timestamp as a short date: 18 Dec 2026. */
+export function formatDate(value: string): string {
+  return new Date(value).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+/** First letters of the first and last word: "Rahim Uddin" becomes "RU". */
+export function initials(name: string): string {
+  const words = name.trim().split(/\s+/);
+  const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words;
+  return picked.map((word) => Array.from(word)[0] ?? "").join("").toUpperCase();
+}
+
 /** True when the text has enough digits to be worth a duplicate lookup. */
 export function looksLikePhone(value: string): boolean {
   return value.replace(/[^\d০-৯]/g, "").length >= 10;

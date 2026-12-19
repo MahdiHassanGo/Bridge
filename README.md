@@ -2,7 +2,13 @@
 
 **Team:** Team Lobsters | **Project ID:** KZ7-11 | **Team Leader:** Mahdi Hassan Noor Asif ([@MahdiHassanGo](https://github.com/MahdiHassanGo))
 
-> **Status:** Core infrastructure, PostgreSQL + Alembic migrations, JWT Auth/RBAC, and the Next.js workspace shell are initialized on `feature/auth-and-core` / `dev`. Teammates can branch off `dev` and build Features #1–#13 immediately.
+> **Status:** Core infrastructure, PostgreSQL 18 + Alembic migrations, JWT Auth/RBAC, Feature 1 (Leads & Contacts), and the Next.js workspace shell are live on `dev` / `main`. Teammates can branch off `dev` and build the remaining features.
+
+## Live Deployments
+- **Frontend (Vercel):** https://bridge-seven-fawn.vercel.app
+- **Backend API (Render):** https://bridge-s92e.onrender.com
+- **API Docs (Swagger):** https://bridge-s92e.onrender.com/docs
+- **Health Check:** https://bridge-s92e.onrender.com/health
 
 ---
 

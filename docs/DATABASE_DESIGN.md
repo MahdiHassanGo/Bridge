@@ -792,3 +792,20 @@ You don't need these now. They are listed so you know the design already allows 
 | Socket.IO across multiple servers | Redis adapter for `python-socketio` | Notifications are already persisted, and Socket.IO is only the delivery channel. |
 | Becomes multi-company SaaS | Add `organization_id` to every table + Postgres **Row-Level Security** | UUID keys merge across databases without collisions, and all access paths are already scoped by FKs. |
 | Reliable event delivery | Add an `outbox_events` table written in the same transaction, relayed by a worker | All write flows are already single-transaction (§6). |
+
+
+---
+
+## 9. Schema Review & Better Auth Integration Notes (2026-12-19)
+
+The ChartDB diagram is versioned at [`docs/chartdb_schema.json`](chartdb_schema.json) (**34 tables, 70 relationships, 0 broken refs**).
+
+### Review Findings
+1. **Added Better Auth tables** (`area_identity`) so the schema supports Better Auth cleanly if the team adopts it in Next.js alongside or replacing FastAPI JWT:
+   - **`users`** *(mapped from Better Auth `user`)* — added `email_verified BOOLEAN NOT NULL DEFAULT false` and `image TEXT NULL`. Kept `hashed_password` (mark nullable during transition) since Better Auth stores credential hashes in `accounts.password`.
+   - **`sessions`** *(mapped from Better Auth `session`)* — `id`, `user_id` (FK → `users.id` CASCADE), unique `token`, `expires_at`, `ip_address`, `user_agent`, timestamps.
+   - **`accounts`** *(mapped from Better Auth `account`)* — `id`, `user_id` (FK → `users.id` CASCADE), `account_id`, `provider_id` (`credential`, `google`, `github`, ...), OAuth token fields, `password`, unique `(provider_id, account_id)`.
+   - **`verifications`** *(mapped from Better Auth `verification`)* — `id`, `identifier`, `value`, `expires_at`, timestamps (email verification & password reset tokens).
+2. **Fixed missing PK on `document_sequences`** — marked `(doc_type, year)` as the composite primary key (`pk_document_sequences`).
+3. **Architecture note (Auth transition):** Bridge currently runs **FastAPI + PyJWT + bcrypt**. Do not drop `users.hashed_password` until the team formally migrates auth endpoints and tests to Better Auth; configure Better Auth with `modelName` mapping (`user` → `users`, `session` → `sessions`, `account` → `accounts`, `verification` → `verifications`) and field mapping (`name` → `full_name`, `emailVerified` → `email_verified`) to preserve Bridge's plural snake_case PostgreSQL conventions.
+4. **Shared contact ownership note (`assign_lead`):** Reassigning a lead currently updates `contact.owner_id` when it matches the previous owner. If one contact holds multiple leads assigned to different reps, consider scoping contact visibility via lead ownership instead of mutating `contact.owner_id`.

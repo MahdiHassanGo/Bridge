@@ -9,6 +9,8 @@ import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Input } from "@/components/ui/Input";
 import { ApiError } from "@/lib/api";
+import { ActivityLogForm } from "@/features/communications/components/ActivityLogForm";
+import { CommunicationTimeline } from "@/features/communications/components/CommunicationTimeline";
 import {
   useAssignLeadMutation,
   useAssignableUsersQuery,
@@ -189,6 +191,7 @@ export function LeadDetail({ leadId }: { leadId: string }) {
   const leadQuery = useLeadQuery(leadId);
   const deleteMutation = useDeleteLeadMutation(leadId);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [showLogActivity, setShowLogActivity] = useState(false);
   const canAssign = role === "admin" || role === "manager";
 
   async function handleDelete() {
@@ -279,6 +282,39 @@ export function LeadDetail({ leadId }: { leadId: string }) {
         <h2 className="mb-4 text-base font-medium text-slate-900">Details</h2>
         {/* The key resets the form state whenever a newer version of the lead arrives. */}
         <LeadEditForm key={lead.version} lead={lead} />
+      </Card>
+
+      <Card>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-medium text-slate-900">
+              Communication history
+            </h2>
+            <p className="text-xs text-slate-500">
+              Calls, meetings, emails, messages, and notes for this lead
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setShowLogActivity((prev) => !prev)}
+            className="h-8 px-3 text-xs"
+          >
+            {showLogActivity ? "Cancel" : "Log interaction"}
+          </Button>
+        </div>
+
+        {showLogActivity ? (
+          <div className="mb-6 rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <ActivityLogForm
+              leadId={lead.id}
+              contactId={contact.id}
+              onSuccess={() => setShowLogActivity(false)}
+            />
+          </div>
+        ) : null}
+
+        <CommunicationTimeline leadId={lead.id} showParentLinks={false} />
       </Card>
 
       {canAssign ? (

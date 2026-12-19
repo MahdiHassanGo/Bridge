@@ -12,7 +12,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
-  VSMShadowMap,
+  PCFSoftShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
   Scene,
@@ -50,7 +50,7 @@ import {
 const BOARD_COLOR = 0x2348a8;
 const SLOT_COLOR = 0x1a3784;
 const PATH_COLOR = 0x5b8def;
-const PATH_SEGMENTS = 64;
+const PATH_SEGMENTS = 48;
 const PATH_SIDES = 6;
 const FACE_INSET = 0.07;
 const TITLE = { width: 1.6, height: 0.5 };
@@ -90,8 +90,8 @@ function slab(width: number, height: number, depth: number, radius: number) {
     bevelThickness: bevel,
     bevelSize: bevel,
     bevelOffset: -bevel,
-    bevelSegments: 3,
-    curveSegments: 12,
+    bevelSegments: 2,
+    curveSegments: 8,
   });
   geometry.translate(0, 0, -depth - bevel);
   return geometry;
@@ -116,17 +116,16 @@ export function createLeadFlow({
     alpha: true,
     antialias: true,
   });
-  // At least 2 on desktop, even on a normal monitor. Small text on tilted cards needs it,
-  // and the cost is short because drawing stops after the intro.
+  // Cap buffer density to keep tilted card text crisp without crushing integrated GPUs on reload.
   const density = window.devicePixelRatio || 1;
   renderer.setPixelRatio(
     isWide
-      ? Math.min(Math.max(density, 2), 2.5)
-      : Math.min(Math.max(density, 1.5), 2),
+      ? Math.min(Math.max(density, 1), 1.75)
+      : Math.min(Math.max(density, 1), 1.5),
   );
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = VSMShadowMap;
+  renderer.shadowMap.type = PCFSoftShadowMap;
 
   const geometries = new Set<BufferGeometry>();
   const materials = new Set<Material>();
@@ -141,7 +140,7 @@ export function createLeadFlow({
   function textureFrom(source: HTMLCanvasElement) {
     const texture = new CanvasTexture(source);
     texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
     textures.add(texture);
     return texture;
   }
@@ -156,16 +155,14 @@ export function createLeadFlow({
   const sun = new DirectionalLight(0xffffff, 1.75);
   sun.position.set(-2, 4, 13);
   sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(1024);
+  sun.shadow.mapSize.setScalar(512);
   sun.shadow.camera.left = -9;
   sun.shadow.camera.right = 9;
   sun.shadow.camera.top = 8;
   sun.shadow.camera.bottom = -8;
   sun.shadow.camera.far = 40;
-  sun.shadow.radius = 9;
-  sun.shadow.blurSamples = 10;
+  sun.shadow.radius = 3;
   sun.shadow.normalBias = 0.03;
-  sun.shadow.intensity = 0.75;
   scene.add(sun);
 
   // The wall shows only the shadows, so it melts into the page colour behind the canvas.
@@ -230,7 +227,6 @@ export function createLeadFlow({
       new MeshLambertMaterial({ map: textureFrom(art) }),
     );
     face.position.z = 0.006;
-    face.receiveShadow = true;
     group.add(base, face);
     world.add(group);
     return group;
@@ -264,7 +260,7 @@ export function createLeadFlow({
   });
 
   const pathMaterial = new MeshBasicMaterial({ color: PATH_COLOR });
-  const portGeometry = new SphereGeometry(0.075, 20, 14);
+  const portGeometry = new SphereGeometry(0.075, 14, 10);
   const paths = layout.paths.map((curve, index) => {
     const cardBack = layout.inquiries[index].z - 0.08;
     const [start, ...rest] = curve.map(
@@ -289,6 +285,9 @@ export function createLeadFlow({
     world.add(line, ...ports);
     return { line, ports };
   });
+
+  // Pre-compile shaders before the first animated frame to avoid a reload hitch.
+  renderer.compile(scene, camera);
 
   return {
     render(time, tilt) {

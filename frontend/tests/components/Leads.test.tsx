@@ -8,6 +8,7 @@ import { LeadDetail } from "@/features/leads/components/LeadDetail";
 import { LeadsBoard } from "@/features/leads/components/LeadsBoard";
 import { useAuthStore } from "@/stores/auth-store";
 import { useToastStore } from "@/stores/toast-store";
+import type { User } from "@/types/auth";
 import type { Lead } from "@/types/leads";
 
 const pushMock = vi.fn();
@@ -44,6 +45,16 @@ const LEAD: Lead = {
   converted_at: null,
   created_at: "2026-12-18T10:00:00Z",
   updated_at: "2026-12-18T10:00:00Z",
+};
+
+const MANAGER: User = {
+  id: "m1",
+  email: "head@example.com",
+  full_name: "Team Head",
+  role: "manager",
+  is_active: true,
+  team_id: null,
+  created_at: "2026-12-17T00:00:00Z",
 };
 
 function json(body: unknown, status = 200) {
@@ -235,9 +246,107 @@ describe("LeadsBoard", () => {
     expect(await screen.findByRole("link", { name: "Shop in Gulshan" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
 
-    await user.selectOptions(screen.getByLabelText("Status"), "qualified");
-    expect(await screen.findByText("No leads match this search.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Qualified" }));
+    expect(screen.getByRole("button", { name: "Qualified" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(await screen.findByText("No leads match these filters.")).toBeInTheDocument();
     expect(calls.at(-1)?.url).toContain("status=qualified");
+    // Without a manager or admin role there is nothing to filter by owner.
+    expect(screen.queryByLabelText("Owner")).not.toBeInTheDocument();
+    expect(calls.some((call) => call.url.endsWith("/auth/users"))).toBe(false);
+  });
+
+  it("filters by source and owner for a manager and clears every filter", async () => {
+    const user = userEvent.setup();
+    useAuthStore.setState({ token: "token-abc", hasHydrated: true, user: MANAGER });
+    const calls = mockApi((url) => {
+      if (url.endsWith("/api/v1/leads/sources")) {
+        return json([{ id: 1, code: "whatsapp", label: "WhatsApp" }]);
+      }
+      if (url.endsWith("/api/v1/auth/users")) {
+        return json([{ ...MANAGER, id: "u1", full_name: "Rep One", role: "sales_rep" }]);
+      }
+      return url.includes("/api/v1/leads?")
+        ? json({ items: [LEAD], next_cursor: null })
+        : undefined;
+    });
+
+    renderWithQuery(<LeadsBoard />);
+    await screen.findByRole("option", { name: "WhatsApp" });
+    await screen.findByRole("option", { name: "Rep One" });
+    expect(screen.queryByRole("button", { name: "Clear filters" })).not.toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText("Source"), "1");
+    await user.selectOptions(screen.getByLabelText("Owner"), "u1");
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (call) => call.url.includes("source_id=1") && call.url.includes("owner_id=u1"),
+        ),
+      ).toBe(true),
+    );
+
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.getByLabelText("Source")).toHaveValue("");
+    expect(screen.getByLabelText("Owner")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "All" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  it("shows cards with status and budget on a phone", async () => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    try {
+      mockApi((url) =>
+        url.includes("/api/v1/leads?")
+          ? json({ items: [LEAD], next_cursor: null })
+          : undefined,
+      );
+      const view = renderWithQuery(<LeadsBoard />);
+      const card = (
+        await screen.findByRole("link", { name: "3 bed flat in Dhanmondi" })
+      ).closest("li");
+      expect(screen.queryByRole("table")).not.toBeInTheDocument();
+      expect(card).toHaveTextContent("New");
+      expect(card).toHaveTextContent("BDT 70,00,000 to 80,00,000");
+      view.unmount();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("asks before discarding a half typed lead", async () => {
+    const user = userEvent.setup();
+    mockApi((url) => {
+      if (url.includes("/api/v1/leads?")) {
+        return json({ items: [], next_cursor: null });
+      }
+      return url.endsWith("/api/v1/leads/sources") ? json([]) : undefined;
+    });
+
+    renderWithQuery(<LeadsBoard />);
+    await user.click(screen.getByRole("button", { name: "New lead" }));
+    expect(screen.getByLabelText("Lead title")).toHaveFocus();
+    await user.keyboard("Shop");
+
+    await user.keyboard("{Escape}");
+    expect(
+      screen.getByRole("alertdialog", { name: "Discard this lead?" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect(screen.getByLabelText("Lead title")).toHaveValue("Shop");
+
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Discard" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "New lead" })).toHaveFocus();
   });
 
   it("shows the empty state and opens the new lead form", async () => {
@@ -308,15 +417,7 @@ describe("LeadDetail", () => {
     useAuthStore.setState({
       token: "token-abc",
       hasHydrated: true,
-      user: {
-        id: "m1",
-        email: "head@example.com",
-        full_name: "Team Head",
-        role: "manager",
-        is_active: true,
-        team_id: null,
-        created_at: "2026-12-17T00:00:00Z",
-      },
+      user: MANAGER,
     });
     mockApi((url, init) => {
       if (url.endsWith("/api/v1/auth/users")) {

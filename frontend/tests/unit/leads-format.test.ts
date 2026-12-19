@@ -3,6 +3,8 @@ import {
   blankToNull,
   formatAmount,
   formatBudget,
+  formatDate,
+  initials,
   looksLikeEmail,
   looksLikePhone,
   statusLabel,
@@ -42,6 +44,14 @@ describe("lead formatting", () => {
     expect(looksLikePhone("0171")).toBe(false);
     expect(looksLikeEmail(" rahim@example.com ")).toBe(true);
     expect(looksLikeEmail("rahim@")).toBe(false);
+  });
+
+  it("shortens dates and names", () => {
+    expect(formatDate("2026-12-18T10:00:00Z")).toBe("18 Dec 2026");
+    expect(initials("Rahim Uddin")).toBe("RU");
+    expect(initials(" Md Karim Mia ")).toBe("MM");
+    expect(initials("rahim")).toBe("R");
+    expect(initials("")).toBe("");
   });
 
   it("maps statuses and blank text", () => {

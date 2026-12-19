@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { ArrowLeft, Mail, Phone, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -16,6 +17,8 @@ import {
   useLeadQuery,
   useUpdateLeadMutation,
 } from "@/features/leads/api";
+import { Avatar } from "@/features/leads/components/Avatar";
+import { SourceBadge } from "@/features/leads/components/SourceBadge";
 import {
   ErrorBanner,
   SelectField,
@@ -25,6 +28,7 @@ import {
   LEAD_STATUSES,
   blankToNull,
   formatBudget,
+  formatDate,
   statusLabel,
   statusTone,
 } from "@/features/leads/format";
@@ -37,6 +41,17 @@ function errorText(error: unknown): string {
     return error.detail;
   }
   return "Unable to reach the server. Please try again.";
+}
+
+function SummaryRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <dt className="shrink-0 text-slate-500">{label}</dt>
+      <dd className="min-w-0 break-words text-right font-medium text-slate-900">
+        {children}
+      </dd>
+    </div>
+  );
 }
 
 function LeadEditForm({ lead }: { lead: Lead }) {
@@ -203,7 +218,15 @@ export function LeadDetail({ leadId }: { leadId: string }) {
   }
 
   if (leadQuery.isLoading) {
-    return <p className="text-sm text-slate-500">Loading lead...</p>;
+    return (
+      <div className="flex flex-col gap-6">
+        <p className="sr-only">Loading lead...</p>
+        <div aria-hidden="true" className="flex animate-pulse flex-col gap-6">
+          <div className="h-36 rounded-xl bg-slate-200/70" />
+          <div className="h-80 rounded-xl bg-slate-200/70" />
+        </div>
+      </div>
+    );
   }
   if (leadQuery.isError || !leadQuery.data) {
     return (
@@ -227,85 +250,120 @@ export function LeadDetail({ leadId }: { leadId: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <Link href="/leads" className="text-sm font-medium text-blue-700 hover:underline">
-          Back to leads
-        </Link>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-            {lead.title}
-          </h1>
-          <Badge tone={statusTone(lead.status)}>{statusLabel(lead.status)}</Badge>
-        </div>
-      </div>
+      <Link
+        href="/leads"
+        className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-blue-700 hover:underline"
+      >
+        <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+        Back to leads
+      </Link>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card>
-          <p className="text-xs font-medium text-slate-500">Customer</p>
-          <p className="mt-1.5 text-lg font-medium text-slate-900">
-            {contact.full_name}
-          </p>
-          <p className="mt-1 text-sm text-slate-600">
-            {lead.company?.name ?? "No company"}
-          </p>
-          <p className="mt-2 font-mono text-xs text-slate-600">
-            {contact.primary_phone_e164 ?? "No phone"}
-          </p>
-          <p className="font-mono text-xs text-slate-600">
-            {contact.primary_email ?? "No email"}
-          </p>
-        </Card>
-        <Card>
-          <p className="text-xs font-medium text-slate-500">Budget</p>
-          <p className="mt-1.5 text-lg font-medium text-slate-900">
-            {formatBudget(lead)}
-          </p>
-          <p className="mt-2 text-sm text-slate-600">
-            Source: {lead.source?.label ?? "Not set"}
-          </p>
-        </Card>
-        <Card>
-          <p className="text-xs font-medium text-slate-500">Owner</p>
-          <p className="mt-1.5 text-lg font-medium text-slate-900">
-            {lead.owner?.full_name ?? "Unassigned"}
-          </p>
-          <p className="mt-2 text-sm text-slate-600">
-            Created {new Date(lead.created_at).toLocaleDateString("en-GB")}
-          </p>
-        </Card>
-      </div>
-
-      <Card>
-        <h2 className="mb-4 text-base font-medium text-slate-900">Details</h2>
-        {/* The key resets the form state whenever a newer version of the lead arrives. */}
-        <LeadEditForm key={lead.version} lead={lead} />
-      </Card>
-
-      {canAssign ? (
-        <Card>
-          <h2 className="mb-4 text-base font-medium text-slate-900">
-            Assignment
-          </h2>
-          <AssignPanel key={lead.version} lead={lead} />
-        </Card>
-      ) : null}
-
-      <Card>
-        <h2 className="text-base font-medium text-slate-900">Delete lead</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          The lead is hidden from every list. Its history is kept for reports.
-        </p>
-        <div className="mt-3">
-          <Button variant="secondary" onClick={() => setConfirmingDelete(true)}>
+      <Card className="flex flex-col gap-5">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+          <div className="flex min-w-0 items-start gap-4">
+            <Avatar name={contact.full_name} />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h1 className="min-w-0 break-words text-2xl font-semibold tracking-tight text-slate-900">
+                  {lead.title}
+                </h1>
+                <Badge tone={statusTone(lead.status)}>
+                  {statusLabel(lead.status)}
+                </Badge>
+              </div>
+              <p className="mt-1 break-words text-sm text-slate-600">
+                {contact.full_name}
+                {lead.company ? `, ${lead.company.name}` : ""}
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="secondary"
+            className="shrink-0 self-start"
+            onClick={() => setConfirmingDelete(true)}
+          >
+            <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             Delete lead
           </Button>
         </div>
+
+        <div className="flex flex-wrap gap-x-6 gap-y-3 border-t border-slate-200 pt-4 text-sm">
+          {contact.primary_phone_e164 ? (
+            <a
+              href={`tel:${contact.primary_phone_e164}`}
+              className="inline-flex items-center gap-2 font-medium text-blue-700 hover:underline"
+            >
+              <Phone className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              {contact.primary_phone_e164}
+            </a>
+          ) : (
+            <span className="text-slate-500">No phone</span>
+          )}
+          {contact.primary_email ? (
+            <a
+              href={`mailto:${contact.primary_email}`}
+              className="inline-flex min-w-0 items-center gap-2 font-medium text-blue-700 hover:underline"
+            >
+              <Mail className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="min-w-0 break-all">{contact.primary_email}</span>
+            </a>
+          ) : (
+            <span className="text-slate-500">No email</span>
+          )}
+        </div>
       </Card>
+
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <h2 className="mb-4 text-base font-medium text-slate-900">Details</h2>
+          {/* The key resets the form state whenever a newer version of the lead arrives. */}
+          <LeadEditForm key={lead.version} lead={lead} />
+        </Card>
+
+        <div className="flex flex-col gap-6">
+          <Card>
+            <h2 className="mb-4 text-base font-medium text-slate-900">Summary</h2>
+            <dl className="flex flex-col gap-3 text-sm">
+              <SummaryRow label="Budget">{formatBudget(lead)}</SummaryRow>
+              <SummaryRow label="Source">
+                {lead.source ? <SourceBadge source={lead.source} /> : "Not set"}
+              </SummaryRow>
+              <SummaryRow label="Owner">
+                {lead.owner?.full_name ?? "Unassigned"}
+              </SummaryRow>
+              <SummaryRow label="Created">
+                {formatDate(lead.created_at)}
+              </SummaryRow>
+              <SummaryRow label="Last updated">
+                {formatDate(lead.updated_at)}
+              </SummaryRow>
+              {lead.tags.length > 0 ? (
+                <SummaryRow label="Tags">
+                  <span className="flex flex-wrap justify-end gap-1.5">
+                    {lead.tags.map((tag) => (
+                      <Badge key={tag}>{tag}</Badge>
+                    ))}
+                  </span>
+                </SummaryRow>
+              ) : null}
+            </dl>
+          </Card>
+
+          {canAssign ? (
+            <Card>
+              <h2 className="mb-4 text-base font-medium text-slate-900">
+                Assignment
+              </h2>
+              <AssignPanel key={lead.version} lead={lead} />
+            </Card>
+          ) : null}
+        </div>
+      </div>
 
       <ConfirmDialog
         open={confirmingDelete}
         title="Are you sure?"
-        description={`"${lead.title}" will be deleted and removed from every list.`}
+        description={`"${lead.title}" will be deleted and removed from every list. Its history is kept for reports.`}
         confirmLabel={deleteMutation.isPending ? "Deleting..." : "Yes, delete"}
         tone="danger"
         isLoading={deleteMutation.isPending}

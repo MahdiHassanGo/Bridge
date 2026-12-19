@@ -22,7 +22,7 @@ def escape_like(term: str) -> str:
     return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
-async def find_or_create_company(db: AsyncSession, name: str, owner: User) -> Company:
+async def find_or_create_company(db: AsyncSession, name: str, owner: User | None) -> Company:
     """Reuse a company with the same name (case-insensitive), or create it."""
     cleaned = " ".join(name.split())
     result = await db.execute(
@@ -30,7 +30,7 @@ async def find_or_create_company(db: AsyncSession, name: str, owner: User) -> Co
     )
     company = result.scalar_one_or_none()
     if company is None:
-        company = Company(name=cleaned, owner_id=owner.id)
+        company = Company(name=cleaned, owner_id=owner.id if owner else None)
         db.add(company)
         await db.flush()
     return company
@@ -42,8 +42,11 @@ def _identifier(kind: IdentifierKind, raw: str, normalized: str) -> ContactIdent
     )
 
 
-async def build_contact(db: AsyncSession, payload: ContactInput, owner: User) -> Contact:
-    """Create a contact with its primary identifiers. Flushes; the caller commits."""
+async def build_contact(db: AsyncSession, payload: ContactInput, owner: User | None) -> Contact:
+    """Create a contact with its primary identifiers. Flushes; the caller commits.
+
+    `owner` is None for enquiries from the public landing page, which start unassigned.
+    """
     identifiers: list[ContactIdentifier] = []
     phone_e164 = email = None
     if payload.phone:
@@ -64,8 +67,8 @@ async def build_contact(db: AsyncSession, payload: ContactInput, owner: User) ->
         primary_phone_e164=phone_e164,
         primary_email=email,
         company_id=company.id if company else None,
-        owner_id=owner.id,
-        team_id=owner.team_id,
+        owner_id=owner.id if owner else None,
+        team_id=owner.team_id if owner else None,
         identifiers=identifiers,
     )
     db.add(contact)

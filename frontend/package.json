@@ -14,9 +14,11 @@
   "dependencies": {
     "@tanstack/react-query": "^5.66.0",
     "lucide-react": "^0.475.0",
+    "motion": "^15.0.3",
     "next": "^15.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "three": "^0.187.0",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
@@ -28,6 +30,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.3.4",
     "eslint": "^9.20.0",
     "eslint-config-next": "^15.2.0",

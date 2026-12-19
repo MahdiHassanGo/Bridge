@@ -1,11 +1,14 @@
 # OS & Editor
 .DS_Store
 Thumbs.db
+.vscode/
 .idea/
 *.swp
 *.swo
 
 # Environment variables
+.env
+.env.*
 !.env.example
 
 # Frontend (Next.js / Node)
@@ -41,5 +44,3 @@ build/
 tests/e2e/test-results/
 tests/e2e/playwright-report/
 playwright/.cache/
-config.bat
-node_modules

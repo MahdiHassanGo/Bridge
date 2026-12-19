@@ -1,4 +1,5 @@
 from app.core.database import Base
+from app.models.activity import Activity, ActivityDirection, ActivityType
 from app.models.company import Company
 from app.models.contact import Contact, ContactIdentifier, IdentifierKind
 from app.models.lead import Lead, LeadSource, LeadStatus
@@ -7,6 +8,9 @@ from app.models.user import User, UserRole
 
 # Teammates: import new SQLAlchemy models below so Alembic auto-discovers them.
 __all__ = [
+    "Activity",
+    "ActivityDirection",
+    "ActivityType",
     "Base",
     "Company",
     "Contact",

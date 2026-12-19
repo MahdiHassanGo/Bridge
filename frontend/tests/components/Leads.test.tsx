@@ -61,7 +61,12 @@ function mockApi(route: Route) {
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = String(input);
     calls.push({ url, init });
-    return route(url, init) ?? json({ detail: `Unexpected call: ${url}` }, 500);
+    const routed = route(url, init);
+    if (routed) return routed;
+    if (url.includes("/api/v1/activities")) {
+      return json({ items: [], next_cursor: null });
+    }
+    return json({ detail: `Unexpected call: ${url}` }, 500);
   });
   return calls;
 }

@@ -9,6 +9,7 @@ from app.api.v1.endpoints import (
     deals,
     lead_capture,
     leads,
+    pipeline,
     public_leads,
 )
 
@@ -20,6 +21,7 @@ api_router.include_router(leads.router)
 api_router.include_router(contacts.router)
 api_router.include_router(analytics.router)
 api_router.include_router(activities.router)
+api_router.include_router(pipeline.router)
 api_router.include_router(assistant.router)
 api_router.include_router(public_leads.router)
 

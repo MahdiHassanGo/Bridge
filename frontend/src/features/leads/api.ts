@@ -95,6 +95,7 @@ export function useCreateLeadMutation() {
       apiFetch<Lead>(LEADS_PATH, { method: "POST", body: payload }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["leads", "list"] });
+      void queryClient.invalidateQueries({ queryKey: ["pipeline"] });
     },
   });
 }
@@ -110,6 +111,7 @@ export function useUpdateLeadMutation(leadId: string) {
     onSuccess: (lead) => {
       queryClient.setQueryData(["leads", "detail", leadId], lead);
       void queryClient.invalidateQueries({ queryKey: ["leads", "list"] });
+      void queryClient.invalidateQueries({ queryKey: ["pipeline"] });
     },
   });
 }
@@ -125,6 +127,7 @@ export function useAssignLeadMutation(leadId: string) {
     onSuccess: (lead) => {
       queryClient.setQueryData(["leads", "detail", leadId], lead);
       void queryClient.invalidateQueries({ queryKey: ["leads", "list"] });
+      void queryClient.invalidateQueries({ queryKey: ["pipeline"] });
     },
   });
 }
@@ -150,6 +153,7 @@ export function useDeleteLeadMutation(leadId: string) {
           },
       );
       void queryClient.invalidateQueries({ queryKey: ["leads", "list"] });
+      void queryClient.invalidateQueries({ queryKey: ["pipeline"] });
     },
   });
 }

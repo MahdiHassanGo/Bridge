@@ -71,6 +71,8 @@ async def create(db: AsyncSession, user: User, data: CreateDeal):
     db.add(
         DealStageHistory(deal_id=deal.id, to_stage_id=stage.id, changed_by=user.id, changed_at=now)
     )
+    lead.status = "converted"
+    lead.converted_at = lead.converted_at or now
     await commit(db)
     return deal.id
 

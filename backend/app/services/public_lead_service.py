@@ -11,6 +11,7 @@ from app.models.mixins import utcnow
 from app.schemas.public_lead import PublicLeadCreate
 from app.services.contact_service import build_contact
 from app.services.normalizers import normalize_email, normalize_phone
+from app.services.pipeline_service import ensure_deal_for_lead
 
 WEBSITE_SOURCE_CODE = "website"
 LANDING_PAGE_TAG = "landing-page"
@@ -47,14 +48,15 @@ async def receive_lead(db: AsyncSession, payload: PublicLeadCreate) -> None:
         )
     )
     contact = await build_contact(db, payload.to_contact(), owner=None)
-    db.add(
-        Lead(
-            title=f"Website enquiry: {payload.company_name or payload.full_name}"[:200],
-            contact_id=contact.id,
-            company_id=contact.company_id,
-            source_id=source_id,
-            requirements=payload.message,
-            tags=[LANDING_PAGE_TAG],
-        )
+    lead = Lead(
+        title=f"Website enquiry: {payload.company_name or payload.full_name}"[:200],
+        contact_id=contact.id,
+        company_id=contact.company_id,
+        source_id=source_id,
+        requirements=payload.message,
+        tags=[LANDING_PAGE_TAG],
     )
+    db.add(lead)
+    await db.flush()
+    await ensure_deal_for_lead(db, lead, created_by=None)
     await db.commit()

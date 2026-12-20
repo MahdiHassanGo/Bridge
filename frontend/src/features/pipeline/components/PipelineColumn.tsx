@@ -42,10 +42,10 @@ export function PipelineColumn({
       ref={setNodeRef}
       data-testid={`pipeline-column-${stage.id}`}
       aria-label={`${stage.name} stage`}
-      className={`flex max-h-full min-h-0 min-w-[215px] flex-1 flex-col overflow-hidden rounded-xl ring-1 transition-all duration-200 ${
+      className={`flex max-h-full min-h-0 min-w-[215px] flex-1 flex-col overflow-hidden rounded-xl border transition-all duration-200 ${
         isOver
-          ? "bg-blue-50/50 ring-blue-300/80"
-          : "bg-slate-100/80 ring-slate-200/70"
+          ? "border-blue-300/90 bg-blue-50/50"
+          : "border-slate-200/80 bg-slate-100/80"
       }`}
     >
       {/* Separated column header */}

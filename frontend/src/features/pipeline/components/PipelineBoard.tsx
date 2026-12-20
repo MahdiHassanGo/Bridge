@@ -644,7 +644,7 @@ export function PipelineBoard() {
           {Array.from({ length: 5 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-72 min-w-[215px] flex-1 animate-pulse rounded-xl bg-slate-100/80 ring-1 ring-slate-200/60"
+              className="h-72 min-w-[215px] flex-1 animate-pulse rounded-xl border border-slate-200/70 bg-slate-100/80"
             />
           ))}
         </div>

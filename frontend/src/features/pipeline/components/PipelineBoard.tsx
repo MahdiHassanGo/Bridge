@@ -578,7 +578,7 @@ export function PipelineBoard() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search deals, contacts, companies…"
-            className="block h-8 w-full rounded-lg border border-slate-200 bg-slate-50 pr-3 pl-8 text-xs text-slate-900 transition-colors focus:border-blue-600 focus:bg-white focus:outline-none"
+            className="block h-8 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-8 text-xs text-slate-900 transition-colors hover:border-slate-300 focus:border-blue-600 focus:outline-none"
           />
         </div>
 

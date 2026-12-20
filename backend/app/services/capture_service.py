@@ -32,6 +32,7 @@ from app.services.capture_fields import LOW_CONFIDENCE, normalize_extraction
 from app.services.contact_service import build_contact, find_duplicates
 from app.services.lead_service import STALE_DETAIL
 from app.services.normalizers import today_in_dhaka
+from app.services.pipeline_service import ensure_deal_for_lead
 
 CAPTURE_TAG = "chat-to-lead"
 EXTRACTION_FAILED = "The chat could not be read automatically."
@@ -288,6 +289,7 @@ async def _new_lead(
     )
     db.add(lead)
     await db.flush()
+    await ensure_deal_for_lead(db, lead, created_by=user.id)
     return lead
 
 

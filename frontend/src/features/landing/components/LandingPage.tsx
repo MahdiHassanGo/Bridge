@@ -466,13 +466,13 @@ function HowItWorks() {
 function Demo() {
   const { demo } = LANDING_IMAGES;
   return (
-    <section id="demo" className="scroll-mt-14 bg-brand text-white">
+    <section id="demo" className="scroll-mt-14 bg-brand text-ink">
       <div
         className={`${CONTAINER} grid gap-12 py-20 lg:grid-cols-2 lg:gap-20 lg:py-28`}
       >
         <div className="flex flex-col">
           <h2 className={HEADING}>See Bridge with your own sales in mind</h2>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-blue-100">
+          <p className="mt-6 max-w-lg text-lg leading-relaxed">
             Tell us how your team handles leads now. A demo can follow one of
             your leads from the first message to the final report.
           </p>

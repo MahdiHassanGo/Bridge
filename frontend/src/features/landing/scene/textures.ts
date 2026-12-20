@@ -158,11 +158,11 @@ export function drawStatus(
   const isNew = status === "New";
   // The same white as the card, so the rounded ends have no dark fringe.
   fillWhite(c);
-  c.fillStyle = isNew ? colors.primary : colors.sage;
+  c.fillStyle = isNew ? colors.cream : colors.sage;
   c.beginPath();
   c.roundRect(2, 2, width - 4, height - 4, height / 2);
   c.fill();
-  c.fillStyle = isNew ? colors.cream : colors.ink;
+  c.fillStyle = colors.ink;
   c.font = `600 ${BADGE_FONT_SIZE}px ${font}`;
   c.textAlign = "center";
   c.fillText(status, width / 2, height / 2 + 2);
@@ -171,7 +171,7 @@ export function drawStatus(
 
 export function drawBoardTitle(size: Size, font: string, colors: TextureColors) {
   const { canvas, context: c } = makeCanvas(size);
-  c.fillStyle = colors.cream;
+  c.fillStyle = colors.ink;
   c.font = `600 96px ${font}`;
   c.fillText("Leads", 4, canvas.height / 2);
   return canvas;

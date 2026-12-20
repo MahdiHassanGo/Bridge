@@ -1,0 +1,7 @@
+id,code,label,is_active
+1,pricing,Pricing,true
+2,competitor,Competitor selected,true
+3,budget,Budget unavailable,true
+4,no_interest,No longer interested,true
+5,timing,Timing,true
+6,other,Other,true

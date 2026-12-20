@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Input } from "@/components/ui/Input";
 import { ApiError } from "@/lib/api";
+import { LeadDeal } from "@/features/lost-deals/DealForms";
 import { ActivityLogForm } from "@/features/communications/components/ActivityLogForm";
 import { CommunicationTimeline } from "@/features/communications/components/CommunicationTimeline";
 import {
@@ -318,6 +319,7 @@ export function LeadDetail({ leadId }: { leadId: string }) {
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+          <LeadDeal lead={lead} />
           <Card>
             <h2 className="mb-4 text-base font-medium text-slate-900">Details</h2>
             {/* The key resets the form state whenever a newer version of the lead arrives. */}
@@ -354,6 +356,7 @@ export function LeadDetail({ leadId }: { leadId: string }) {
               </div>
             ) : null}
 
+            <div id="communications" />
             <CommunicationTimeline leadId={lead.id} showParentLinks={false} />
           </Card>
         </div>

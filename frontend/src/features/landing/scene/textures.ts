@@ -75,8 +75,9 @@ export const BOARD_ROWS: BoardRow[] = [
 /**
  * Pixels for one scene unit. It is close to the size on screen, so text is scaled very little.
  * Everything below is drawn in whole pixels. Tiny fonts on a scaled canvas give rough letters.
+ * The font sizes and gaps below are made for this value. Changing it alone squeezes the text.
  */
-const PIXELS_PER_UNIT = 180;
+const PIXELS_PER_UNIT = 240;
 
 function makeCanvas(size: { width: number; height: number }) {
   const canvas = document.createElement("canvas");

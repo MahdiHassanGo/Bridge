@@ -1,3 +1,4 @@
+import { UserRoundSearch } from "lucide-react";
 import Link from "next/link";
 import type { CaptureDuplicate } from "@/types/capture";
 
@@ -25,7 +26,7 @@ function Option({
   detail: string;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 has-checked:border-blue-700 has-checked:bg-blue-50">
+    <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 transition-colors hover:border-slate-300 has-checked:border-blue-700 has-checked:bg-blue-50">
       <input
         type="radio"
         name="save-choice"
@@ -43,32 +44,50 @@ function Option({
 }
 
 /** Warns about contacts with the same phone or email and asks where the chat should go. */
-export function SaveChoice({ duplicates, value, onChange, error }: SaveChoiceProps) {
+export function SaveChoice({
+  duplicates,
+  value,
+  onChange,
+  error,
+}: SaveChoiceProps) {
   if (duplicates.length === 0) {
     return null;
   }
-  const canChoose = duplicates.some((match) => match.can_view || match.leads.length > 0);
+  const canChoose = duplicates.some(
+    (match) => match.can_view || match.leads.length > 0,
+  );
 
   return (
     <section
       aria-label="Possible duplicates"
-      className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm"
+      className="flex flex-col gap-4 rounded-xl bg-slate-50 p-4 text-sm"
     >
-      <div role="status" className="text-amber-900">
-        <p className="font-medium">This customer may already be in the CRM</p>
-        <ul className="mt-1 list-disc pl-5">
-          {duplicates.map((match) => (
-            <li key={match.contact_id} className="break-words">
-              {match.full_name}
-              {match.company_name ? `, ${match.company_name}` : ""} (same{" "}
-              {match.matched_on.join(" and ")}
-              {match.owner_name ? `, owner: ${match.owner_name}` : ""})
-              {match.can_view || match.leads.length > 0
-                ? ""
-                : ". You cannot open this contact. Talk to the owner before saving."}
-            </li>
-          ))}
-        </ul>
+      <div role="status" className="flex gap-3 text-slate-700">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-800">
+          <UserRoundSearch
+            className="h-4.5 w-4.5"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+        </span>
+        <div className="min-w-0">
+          <p className="font-medium text-slate-900">
+            This customer may already be in the CRM
+          </p>
+          <ul className="mt-0.5">
+            {duplicates.map((match) => (
+              <li key={match.contact_id} className="break-words">
+                {match.full_name}
+                {match.company_name ? `, ${match.company_name}` : ""} (same{" "}
+                {match.matched_on.join(" and ")}
+                {match.owner_name ? `, owner: ${match.owner_name}` : ""})
+                {match.can_view || match.leads.length > 0
+                  ? ""
+                  : ". You cannot open this contact. Talk to the owner before saving."}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       {canChoose ? (
@@ -117,7 +136,11 @@ export function SaveChoice({ duplicates, value, onChange, error }: SaveChoicePro
             detail="For a different person who shares this phone or email."
           />
           {error ? (
-            <p id="save-choice-error" role="alert" className="text-xs text-red-600">
+            <p
+              id="save-choice-error"
+              role="alert"
+              className="text-xs text-red-600"
+            >
               {error}
             </p>
           ) : null}

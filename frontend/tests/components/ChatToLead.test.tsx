@@ -137,7 +137,7 @@ describe("paste step", () => {
   it("sends the chat and opens the review", async () => {
     const { calls, user } = setup(undefined, { search: "" });
     await screen.findByText(/not\s+sent to any outside service/);
-    await user.selectOptions(screen.getByLabelText("Where is this chat from?"), "sms");
+    await user.click(screen.getByRole("radio", { name: "SMS" }));
     await user.type(screen.getByLabelText("Conversation"), "flat lagbe");
     await user.click(screen.getByRole("button", { name: "Read chat" }));
     await waitFor(() =>

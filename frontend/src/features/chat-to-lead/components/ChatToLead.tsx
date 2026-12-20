@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -14,21 +15,54 @@ const PAGE = "/leads/capture";
 const STEPS = ["Paste", "Review", "Saved"] as const;
 
 function Steps({ current }: { current: (typeof STEPS)[number] }) {
+  const currentIndex = STEPS.indexOf(current);
   return (
-    <ol className="flex gap-2 text-sm" aria-label="Progress">
+    <ol className="flex items-center gap-3 text-sm" aria-label="Progress">
       {STEPS.map((step, index) => {
         const isCurrent = step === current;
+        // The last step has nothing after it, so it counts as done once reached.
+        const isDone = index < currentIndex || current === "Saved";
         return (
           <li
             key={step}
             aria-current={isCurrent ? "step" : undefined}
-            className={`rounded-full border px-3 py-1 ${
-              isCurrent
-                ? "border-blue-700 bg-blue-50 font-medium text-blue-700"
-                : "border-slate-200 bg-white text-slate-600"
-            }`}
+            className="flex items-center gap-3"
           >
-            {index + 1}. {step}
+            {index > 0 ? (
+              <span
+                aria-hidden="true"
+                className={`h-px w-6 sm:w-12 ${index <= currentIndex ? "bg-blue-300" : "bg-slate-300"}`}
+              />
+            ) : null}
+            <span
+              className={`flex items-center gap-2 ${
+                isCurrent ? "font-medium text-slate-900" : "text-slate-600"
+              }`}
+            >
+              <span
+                className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium ${
+                  isDone
+                    ? "bg-blue-100 text-blue-800"
+                    : isCurrent
+                      ? "bg-blue-700 text-white"
+                      : "border border-slate-300 bg-white text-slate-600"
+                }`}
+              >
+                {isDone ? (
+                  <>
+                    <Check
+                      className="h-3.5 w-3.5"
+                      strokeWidth={2.5}
+                      aria-hidden="true"
+                    />
+                    <span className="sr-only">Done:</span>
+                  </>
+                ) : (
+                  index + 1
+                )}
+              </span>
+              {step}
+            </span>
           </li>
         );
       })}
@@ -43,7 +77,10 @@ function OpenCapture({ id, onRestart }: { id: string; onRestart: () => void }) {
     return (
       <div>
         <p className="sr-only">Loading chat...</p>
-        <div aria-hidden="true" className="h-96 animate-pulse rounded-xl bg-slate-200/70" />
+        <div
+          aria-hidden="true"
+          className="h-96 animate-pulse rounded-xl bg-slate-200/70"
+        />
       </div>
     );
   }
@@ -51,7 +88,8 @@ function OpenCapture({ id, onRestart }: { id: string; onRestart: () => void }) {
   if (!capture || capture.status === "discarded") {
     const isGone =
       capture !== undefined ||
-      (query.error instanceof ApiError && [404, 422].includes(query.error.status));
+      (query.error instanceof ApiError &&
+        [404, 422].includes(query.error.status));
     return (
       <Card className="flex flex-col items-start gap-4">
         <ErrorBanner
@@ -78,7 +116,11 @@ function OpenCapture({ id, onRestart }: { id: string; onRestart: () => void }) {
       {capture.status === "confirmed" ? (
         <SavedPanel capture={capture} onRestart={onRestart} />
       ) : (
-        <ReviewForm key={capture.id} capture={capture} onDiscarded={onRestart} />
+        <ReviewForm
+          key={capture.id}
+          capture={capture}
+          onDiscarded={onRestart}
+        />
       )}
     </>
   );

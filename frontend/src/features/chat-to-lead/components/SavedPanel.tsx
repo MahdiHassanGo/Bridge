@@ -6,7 +6,10 @@ import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { errorText, useDeleteChatTextMutation } from "@/features/chat-to-lead/api";
+import {
+  errorText,
+  useDeleteChatTextMutation,
+} from "@/features/chat-to-lead/api";
 import { toast } from "@/stores/toast-store";
 import type { Capture } from "@/types/capture";
 
@@ -33,13 +36,15 @@ export function SavedPanel({
   }
 
   return (
-    <Card className="flex max-w-3xl flex-col gap-5">
-      <div className="flex items-start gap-3">
-        <CheckCircle2
-          className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600"
-          strokeWidth={1.75}
-          aria-hidden="true"
-        />
+    <Card className="flex max-w-3xl flex-col gap-6">
+      <div className="flex items-start gap-4">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+          <CheckCircle2
+            className="h-5 w-5"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+        </span>
         <div className="min-w-0">
           <h2 className="break-words text-base font-medium text-slate-900">
             {capture.confirmed_action === "attached"
@@ -59,7 +64,7 @@ export function SavedPanel({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 sm:pl-14">
         {lead ? (
           <Link
             href={`/leads/${lead.id}`}
@@ -73,7 +78,7 @@ export function SavedPanel({
         </Button>
       </div>
 
-      <div className="border-t border-slate-200 pt-4 text-sm text-slate-600">
+      <div className="border-t border-slate-200 pt-5 text-sm text-slate-600">
         {capture.raw_text === null ? (
           <p>The original chat text has been deleted.</p>
         ) : (

@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  CalendarClock,
+  ClipboardList,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
@@ -26,7 +32,9 @@ import type {
 } from "@/types/capture";
 import type { PreferredLanguage } from "@/types/leads";
 
-const UNSURE_CLASSES = "!border-amber-400 !bg-amber-50";
+const UNSURE_CLASSES = "!border-amber-400 !bg-amber-50/60";
+const NOTE_CLASSES =
+  "rounded-lg bg-amber-50 px-3 py-2.5 text-sm text-amber-900";
 const CHANNEL_LABELS = {
   whatsapp: "WhatsApp",
   messenger: "Messenger",
@@ -40,7 +48,10 @@ const FALLBACK_TEXT = {
 } as const;
 
 type FormErrors = Partial<
-  Record<"title" | "name" | "phone" | "email" | "budget" | "time" | "choice", string>
+  Record<
+    "title" | "name" | "phone" | "email" | "budget" | "time" | "choice",
+    string
+  >
 >;
 
 function weekday(value: string): string | null {
@@ -55,11 +66,47 @@ function weekday(value: string): string | null {
       });
 }
 
-function Hint({ id, unsure, children }: { id: string; unsure?: boolean; children: ReactNode }) {
+function Hint({
+  id,
+  unsure,
+  children,
+}: {
+  id: string;
+  unsure?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <p id={id} className={`mt-1 text-xs ${unsure ? "text-amber-800" : "text-slate-500"}`}>
+    <p
+      id={id}
+      className={`mt-1 text-xs ${unsure ? "text-amber-800" : "text-slate-500"}`}
+    >
       {children}
     </p>
+  );
+}
+
+/** One group of related fields. A long form is easier to check in small parts. */
+function Group({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <fieldset className="flex min-w-0 flex-col gap-4 border-t border-slate-200 pt-6">
+      <legend className="float-left flex w-full items-center gap-2 text-sm font-medium text-slate-900">
+        <Icon
+          className="h-4 w-4 text-slate-500"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
+        {title}
+      </legend>
+      {children}
+    </fieldset>
   );
 }
 
@@ -103,17 +150,29 @@ export function ReviewForm({
     followUpDate: fields.follow_up_date ?? "",
     followUpTime: fields.follow_up_time?.slice(0, 5) ?? "",
     followUpNote: fields.follow_up_note ?? "",
-    language: fields.language && fields.language !== "mixed" ? fields.language : "",
+    language:
+      fields.language && fields.language !== "mixed" ? fields.language : "",
   });
-  const [touched, setTouched] = useState<ReadonlySet<CaptureFieldKey>>(new Set());
+  const [touched, setTouched] = useState<ReadonlySet<CaptureFieldKey>>(
+    new Set(),
+  );
   const [errors, setErrors] = useState<FormErrors>({});
   const [choice, setChoice] = useState("");
   // The lookup runs when the user leaves the field, not on every key press.
-  const [checked, setChecked] = useState({ phone: values.phone, email: values.email });
+  const [checked, setChecked] = useState({
+    phone: values.phone,
+    email: values.email,
+  });
 
-  const duplicatesQuery = useCaptureDuplicatesQuery(capture, checked.phone, checked.email);
+  const duplicatesQuery = useCaptureDuplicatesQuery(
+    capture,
+    checked.phone,
+    checked.email,
+  );
   const duplicates = duplicatesQuery.data ?? [];
-  const canChoose = duplicates.some((match) => match.can_view || match.leads.length > 0);
+  const canChoose = duplicates.some(
+    (match) => match.can_view || match.leads.length > 0,
+  );
   const isKnownChoice = duplicates.some(
     (match) =>
       choice === `contact:${match.contact_id}` ||
@@ -158,7 +217,11 @@ export function ReviewForm({
       };
     }
     return isEmpty
-      ? { className: "", hint: <Hint id={id}>Not found in the chat</Hint>, describedBy: id }
+      ? {
+          className: "",
+          hint: <Hint id={id}>Not found in the chat</Hint>,
+          describedBy: id,
+        }
       : { className: "", hint: null, describedBy: undefined };
   }
 
@@ -206,10 +269,10 @@ export function ReviewForm({
     setErrors(found);
     const order: Array<[keyof FormErrors, string]> = [
       ["choice", "input[name=save-choice]"],
-      ["title", "#capture-title"],
       ["name", "#capture-name"],
       ["phone", "#capture-phone"],
       ["email", "#capture-email"],
+      ["title", "#capture-title"],
       ["budget", "#capture-budget-max"],
       ["time", "#capture-follow-up-date"],
     ];
@@ -222,7 +285,9 @@ export function ReviewForm({
     const payload: CaptureConfirmRequest = {
       action: isAttach ? "attach" : "create",
       ...(isAttach ? { lead_id: effectiveChoice.slice("lead:".length) } : {}),
-      ...(usesContact ? { contact_id: effectiveChoice.slice("contact:".length) } : {}),
+      ...(usesContact
+        ? { contact_id: effectiveChoice.slice("contact:".length) }
+        : {}),
       title: blankToNull(values.title),
       name: blankToNull(values.name),
       phone: blankToNull(values.phone),
@@ -240,7 +305,9 @@ export function ReviewForm({
     try {
       const result = await confirmMutation.mutateAsync(payload);
       toast.success(
-        result.action === "attached" ? "Chat added to the lead." : "Lead created.",
+        result.action === "attached"
+          ? "Chat added to the lead."
+          : "Lead created.",
       );
     } catch (error) {
       toast.error(errorText(error));
@@ -264,13 +331,18 @@ export function ReviewForm({
   const phone = hintFor("phone", values.phone === "");
   const email = hintFor("email", values.email === "");
   const requirement = hintFor("requirement", values.requirement === "");
-  const budget = hintFor("budget", values.budgetMin === "" && values.budgetMax === "");
+  const budget = hintFor(
+    "budget",
+    values.budgetMin === "" && values.budgetMax === "",
+  );
   const urgency = hintFor("urgency", values.urgency === "");
   const followUp = hintFor("follow_up", values.followUpDate === "");
   const day = values.followUpDate ? weekday(values.followUpDate) : null;
   const phoneError =
     errors.phone ??
-    (duplicatesQuery.isError && checked.phone ? errorText(duplicatesQuery.error) : undefined);
+    (duplicatesQuery.isError && checked.phone
+      ? errorText(duplicatesQuery.error)
+      : undefined);
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-3">
@@ -279,29 +351,25 @@ export function ReviewForm({
           ref={formRef}
           onSubmit={handleSubmit}
           noValidate
-          className="flex flex-col gap-5"
+          className="flex flex-col gap-6"
           aria-label="Review lead details"
         >
           <div>
-            <h2 className="text-base font-medium text-slate-900">Check the details</h2>
+            <h2 className="text-base font-medium text-slate-900">
+              Check the details
+            </h2>
             <p className="mt-0.5 text-sm text-slate-600">
               Correct anything that is wrong. Yellow fields need a closer look.
             </p>
           </div>
 
           {capture.extraction_ok ? null : (
-            <p
-              role="alert"
-              className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
-            >
+            <p role="alert" className={NOTE_CLASSES}>
               The chat could not be read automatically. Please fill in the form.
             </p>
           )}
           {capture.already_saved_to ? (
-            <p
-              role="status"
-              className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900"
-            >
+            <p role="status" className={NOTE_CLASSES}>
               This exact chat was saved before, to{" "}
               <Link
                 href={`/leads/${capture.already_saved_to.id}`}
@@ -323,183 +391,196 @@ export function ReviewForm({
             error={errors.choice}
           />
 
-          <div>
-            <Input
-              id="capture-title"
-              label="Lead title"
-              value={values.title}
-              onChange={update("title")}
-              maxLength={200}
-              error={errors.title}
-              aria-invalid={Boolean(errors.title)}
-            />
-          </div>
+          <Group icon={UserRound} title="Customer">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <Input
+                  id="capture-name"
+                  label="Customer name"
+                  value={values.name}
+                  onChange={update("name", "name")}
+                  maxLength={160}
+                  error={errors.name}
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby={name.describedBy}
+                  className={name.className}
+                />
+                {name.hint}
+              </div>
+              <div>
+                <SelectField
+                  id="capture-language"
+                  label="Customer's language"
+                  value={values.language}
+                  onChange={update("language", "language")}
+                >
+                  <option value="">Not set</option>
+                  <option value="bn">Bangla</option>
+                  <option value="banglish">Banglish</option>
+                  <option value="en">English</option>
+                </SelectField>
+                {fields.language === "mixed" && !touched.has("language") ? (
+                  <Hint id="hint-language">The chat mixes languages</Hint>
+                ) : null}
+              </div>
+              <div>
+                <Input
+                  id="capture-phone"
+                  label="Phone"
+                  type="tel"
+                  value={values.phone}
+                  onChange={update("phone", "phone")}
+                  onBlur={() =>
+                    setChecked((current) => ({
+                      ...current,
+                      phone: values.phone.trim(),
+                    }))
+                  }
+                  maxLength={32}
+                  error={phoneError}
+                  aria-invalid={Boolean(phoneError)}
+                  aria-describedby={phone.describedBy}
+                  className={phone.className}
+                />
+                {phone.hint}
+              </div>
+              <div>
+                <Input
+                  id="capture-email"
+                  label="Email"
+                  type="email"
+                  value={values.email}
+                  onChange={update("email", "email")}
+                  onBlur={() =>
+                    setChecked((current) => ({
+                      ...current,
+                      email: looksLikeEmail(values.email)
+                        ? values.email.trim()
+                        : "",
+                    }))
+                  }
+                  error={errors.email}
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby={email.describedBy}
+                  className={email.className}
+                />
+                {email.hint}
+              </div>
+            </div>
+          </Group>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <Group icon={ClipboardList} title="Request">
             <div>
               <Input
-                id="capture-name"
-                label="Customer name"
-                value={values.name}
-                onChange={update("name", "name")}
-                maxLength={160}
-                error={errors.name}
-                aria-invalid={Boolean(errors.name)}
-                aria-describedby={name.describedBy}
-                className={name.className}
+                id="capture-title"
+                label="Lead title"
+                value={values.title}
+                onChange={update("title")}
+                maxLength={200}
+                error={errors.title}
+                aria-invalid={Boolean(errors.title)}
               />
-              {name.hint}
             </div>
+
             <div>
-              <SelectField
-                id="capture-language"
-                label="Customer's language"
-                value={values.language}
-                onChange={update("language", "language")}
-              >
-                <option value="">Not set</option>
-                <option value="bn">Bangla</option>
-                <option value="banglish">Banglish</option>
-                <option value="en">English</option>
-              </SelectField>
-              {fields.language === "mixed" && !touched.has("language") ? (
-                <Hint id="hint-language">The chat mixes languages</Hint>
+              <TextareaField
+                id="capture-requirement"
+                label="Requirement"
+                value={values.requirement}
+                onChange={update("requirement", "requirement")}
+                maxLength={5000}
+                aria-describedby={requirement.describedBy}
+                className={requirement.className}
+              />
+              {requirement.hint}
+            </div>
+
+            <div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  id="capture-budget-min"
+                  label="Minimum budget (BDT)"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={values.budgetMin}
+                  onChange={update("budgetMin", "budget")}
+                  aria-describedby={budget.describedBy}
+                  className={values.budgetMin ? budget.className : ""}
+                />
+                <Input
+                  id="capture-budget-max"
+                  label="Maximum budget (BDT)"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={values.budgetMax}
+                  onChange={update("budgetMax", "budget")}
+                  error={errors.budget}
+                  aria-invalid={Boolean(errors.budget)}
+                  aria-describedby={budget.describedBy}
+                  className={values.budgetMax ? budget.className : ""}
+                />
+              </div>
+              {budget.hint}
+              {fields.budget_text && !touched.has("budget") ? (
+                <Hint id="budget-source">
+                  From the chat: &quot;{fields.budget_text}&quot;
+                </Hint>
               ) : null}
             </div>
-            <div>
-              <Input
-                id="capture-phone"
-                label="Phone"
-                type="tel"
-                value={values.phone}
-                onChange={update("phone", "phone")}
-                onBlur={() =>
-                  setChecked((current) => ({ ...current, phone: values.phone.trim() }))
-                }
-                maxLength={32}
-                error={phoneError}
-                aria-invalid={Boolean(phoneError)}
-                aria-describedby={phone.describedBy}
-                className={phone.className}
-              />
-              {phone.hint}
-            </div>
-            <div>
-              <Input
-                id="capture-email"
-                label="Email"
-                type="email"
-                value={values.email}
-                onChange={update("email", "email")}
-                onBlur={() =>
-                  setChecked((current) => ({
-                    ...current,
-                    email: looksLikeEmail(values.email) ? values.email.trim() : "",
-                  }))
-                }
-                error={errors.email}
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={email.describedBy}
-                className={email.className}
-              />
-              {email.hint}
-            </div>
-          </div>
+          </Group>
 
-          <div>
-            <TextareaField
-              id="capture-requirement"
-              label="Requirement"
-              value={values.requirement}
-              onChange={update("requirement", "requirement")}
-              maxLength={5000}
-              aria-describedby={requirement.describedBy}
-              className={requirement.className}
-            />
-            {requirement.hint}
-          </div>
-
-          <div>
-            <div className="grid gap-4 sm:grid-cols-2">
+          <Group icon={CalendarClock} title="Follow-up">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <SelectField
+                  id="capture-urgency"
+                  label="Urgency"
+                  value={values.urgency}
+                  onChange={update("urgency", "urgency")}
+                  aria-describedby={urgency.describedBy}
+                  className={urgency.className}
+                >
+                  <option value="">Not set</option>
+                  <option value="high">High</option>
+                  <option value="normal">Normal</option>
+                  <option value="low">Low</option>
+                </SelectField>
+                {urgency.hint}
+              </div>
+              <div>
+                <Input
+                  id="capture-follow-up-date"
+                  label="Follow-up date"
+                  type="date"
+                  value={values.followUpDate}
+                  onChange={update("followUpDate", "follow_up")}
+                  aria-describedby={followUp.describedBy}
+                  className={followUp.className}
+                />
+                {day ? <Hint id="follow-up-day">{day}</Hint> : null}
+                {followUp.hint}
+              </div>
               <Input
-                id="capture-budget-min"
-                label="Minimum budget (BDT)"
-                type="number"
-                min={0}
-                step="0.01"
-                value={values.budgetMin}
-                onChange={update("budgetMin", "budget")}
-                aria-describedby={budget.describedBy}
-                className={values.budgetMin ? budget.className : ""}
+                id="capture-follow-up-time"
+                label="Follow-up time"
+                type="time"
+                value={values.followUpTime}
+                onChange={update("followUpTime", "follow_up")}
+                error={errors.time}
+                aria-invalid={Boolean(errors.time)}
               />
-              <Input
-                id="capture-budget-max"
-                label="Maximum budget (BDT)"
-                type="number"
-                min={0}
-                step="0.01"
-                value={values.budgetMax}
-                onChange={update("budgetMax", "budget")}
-                error={errors.budget}
-                aria-invalid={Boolean(errors.budget)}
-                aria-describedby={budget.describedBy}
-                className={values.budgetMax ? budget.className : ""}
-              />
-            </div>
-            {budget.hint}
-            {fields.budget_text && !touched.has("budget") ? (
-              <Hint id="budget-source">From the chat: &quot;{fields.budget_text}&quot;</Hint>
-            ) : null}
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <SelectField
-                id="capture-urgency"
-                label="Urgency"
-                value={values.urgency}
-                onChange={update("urgency", "urgency")}
-                aria-describedby={urgency.describedBy}
-                className={urgency.className}
-              >
-                <option value="">Not set</option>
-                <option value="high">High</option>
-                <option value="normal">Normal</option>
-                <option value="low">Low</option>
-              </SelectField>
-              {urgency.hint}
-            </div>
-            <div>
-              <Input
-                id="capture-follow-up-date"
-                label="Follow-up date"
-                type="date"
-                value={values.followUpDate}
-                onChange={update("followUpDate", "follow_up")}
-                aria-describedby={followUp.describedBy}
-                className={followUp.className}
-              />
-              {day ? <Hint id="follow-up-day">{day}</Hint> : null}
-              {followUp.hint}
             </div>
             <Input
-              id="capture-follow-up-time"
-              label="Follow-up time"
-              type="time"
-              value={values.followUpTime}
-              onChange={update("followUpTime", "follow_up")}
-              error={errors.time}
-              aria-invalid={Boolean(errors.time)}
+              id="capture-follow-up-note"
+              label="Follow-up note"
+              placeholder="Optional"
+              value={values.followUpNote}
+              onChange={update("followUpNote")}
+              maxLength={255}
             />
-          </div>
-          <Input
-            id="capture-follow-up-note"
-            label="Follow-up note"
-            placeholder="Optional"
-            value={values.followUpNote}
-            onChange={update("followUpNote")}
-            maxLength={255}
-          />
+          </Group>
 
           <div className="flex flex-col-reverse justify-between gap-2 border-t border-slate-200 pt-5 sm:flex-row">
             <Button
@@ -521,14 +602,20 @@ export function ReviewForm({
         </form>
       </Card>
 
-      <Card className="flex min-w-0 flex-col gap-3">
+      <Card className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-medium text-slate-900">Original chat</h2>
+          <h2 className="text-base font-medium text-slate-900">
+            Original chat
+          </h2>
           {capture.channel === "sms" ? (
             <Badge>SMS</Badge>
           ) : (
             <SourceBadge
-              source={{ id: 0, code: capture.channel, label: CHANNEL_LABELS[capture.channel] }}
+              source={{
+                id: 0,
+                code: capture.channel,
+                label: CHANNEL_LABELS[capture.channel],
+              }}
             />
           )}
         </div>
@@ -536,7 +623,7 @@ export function ReviewForm({
           role="region"
           aria-label="Original chat text"
           tabIndex={0}
-          className="max-h-96 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700 focus-visible:outline-2 focus-visible:outline-blue-700"
+          className="max-h-96 overflow-y-auto whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm bg-slate-100 px-4 py-3 text-sm leading-relaxed text-slate-800 focus-visible:outline-2 focus-visible:outline-blue-700"
         >
           {capture.raw_text}
         </div>

@@ -5,6 +5,7 @@
 import {
   AmbientLight,
   CanvasTexture,
+  Color,
   CubicBezierCurve3,
   DirectionalLight,
   Euler,
@@ -36,6 +37,7 @@ import {
   drawRow,
   drawStatus,
   INQUIRIES,
+  type TextureColors,
 } from "@/features/landing/scene/textures";
 import {
   INQUIRY,
@@ -50,9 +52,6 @@ import {
   type Place,
 } from "@/features/landing/scene/timeline";
 
-const BOARD_COLOR = 0x2348a8;
-const SLOT_COLOR = 0x1a3784;
-const PATH_COLOR = 0x5b8def;
 const PATH_SEGMENTS = 48;
 const PATH_SIDES = 6;
 const FACE_INSET = 0.07;
@@ -120,6 +119,15 @@ export function createLeadFlow({
 }: LeadFlowOptions): LeadFlow {
   const layout = LAYOUTS[layoutName];
   const isWide = layoutName === "wide";
+  // Canvas and Three.js need resolved colors rather than CSS utility classes.
+  const theme = getComputedStyle(canvas.ownerDocument.documentElement);
+  const colors: TextureColors = {
+    ink: theme.getPropertyValue("--bridge-ink").trim(),
+    primary: theme.getPropertyValue("--bridge-primary").trim(),
+    cream: theme.getPropertyValue("--bridge-cream").trim(),
+    sage: theme.getPropertyValue("--bridge-sage").trim(),
+  };
+  const accent = theme.getPropertyValue("--bridge-accent").trim();
   const renderer = new WebGLRenderer({
     canvas,
     context,
@@ -172,7 +180,7 @@ export function createLeadFlow({
   const tiltedTurn = new Euler();
   let drawnTime = -1;
 
-  scene.add(new AmbientLight(0xdfe8ff, 1.75));
+  scene.add(new AmbientLight(0xffffff, 1.75));
   const sun = new DirectionalLight(0xffffff, 1.75);
   sun.position.set(-2, 4, 13);
   sun.castShadow = true;
@@ -198,7 +206,7 @@ export function createLeadFlow({
   const { board } = layout;
   const panel = mesh(
     slab(board.width, board.height, 0.5, 0.36),
-    new MeshLambertMaterial({ color: BOARD_COLOR }),
+    new MeshLambertMaterial({ color: colors.primary }),
   );
   panel.position.set(board.x, board.y, 0);
   panel.castShadow = true;
@@ -208,7 +216,7 @@ export function createLeadFlow({
   const title = mesh(
     new PlaneGeometry(TITLE.width, TITLE.height),
     new MeshBasicMaterial({
-      map: textureFrom(drawBoardTitle(TITLE, fontFamily)),
+      map: textureFrom(drawBoardTitle(TITLE, fontFamily, colors)),
       transparent: true,
     }),
   );
@@ -220,7 +228,8 @@ export function createLeadFlow({
   world.add(title);
 
   const slotGeometry = slab(ROW.width + 0.06, ROW.height + 0.06, 0.01, 0.2);
-  const slotMaterial = new MeshLambertMaterial({ color: SLOT_COLOR });
+  const slotColor = new Color(colors.primary).lerp(new Color(colors.ink), 0.45);
+  const slotMaterial = new MeshLambertMaterial({ color: slotColor });
   BOARD_ROWS.forEach((_, index) => {
     const slot = mesh(slotGeometry, slotMaterial);
     const place = slotAt(layout, index);
@@ -262,17 +271,17 @@ export function createLeadFlow({
     card(
       INQUIRY,
       inquiryBody,
-      drawInquiry(INQUIRIES[index], faceOf(INQUIRY), fontFamily),
+      drawInquiry(INQUIRIES[index], faceOf(INQUIRY), fontFamily, colors),
     ),
   );
 
   const rowBody = slab(ROW.width, ROW.height, 0.09, 0.19);
   const rows = BOARD_ROWS.map((row) => {
-    const group = card(ROW, rowBody, drawRow(row, faceOf(ROW), fontFamily));
+    const group = card(ROW, rowBody, drawRow(row, faceOf(ROW), fontFamily, colors));
     const label = mesh(
       new PlaneGeometry(STATUS.width, STATUS.height),
       new MeshLambertMaterial({
-        map: textureFrom(drawStatus(row.status, STATUS, fontFamily)),
+        map: textureFrom(drawStatus(row.status, STATUS, fontFamily, colors)),
       }),
     );
     label.position.set(ROW.width / 2 - STATUS.width / 2 - 0.2, 0, 0.012);
@@ -280,7 +289,7 @@ export function createLeadFlow({
     return { group, label };
   });
 
-  const pathMaterial = new MeshBasicMaterial({ color: PATH_COLOR });
+  const pathMaterial = new MeshBasicMaterial({ color: accent });
   const portGeometry = new SphereGeometry(0.075, 14, 10);
   const paths = layout.paths.map((curve, index) => {
     const cardBack = layout.inquiries[index].z - 0.08;

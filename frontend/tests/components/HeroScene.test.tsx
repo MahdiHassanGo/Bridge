@@ -8,7 +8,12 @@ vi.mock("@/features/landing/scene/leadFlow", () => ({
   createLeadFlow: vi.fn(),
 }));
 
-const flow = { render: vi.fn(), resize: vi.fn(), dispose: vi.fn() };
+const flow = {
+  prepare: vi.fn(),
+  render: vi.fn(),
+  resize: vi.fn(),
+  dispose: vi.fn(),
+};
 const getContext = vi.spyOn(HTMLCanvasElement.prototype, "getContext");
 let frames: FrameRequestCallback[] = [];
 let showOnScreen: (isIntersecting: boolean) => void = () => {};
@@ -106,6 +111,33 @@ describe("HeroScene", () => {
     const { scene } = setUp({ isLate: true });
     await waitFor(() => expect(scene).toHaveAttribute("data-scene", "still"));
     expect(createLeadFlow).not.toHaveBeenCalled();
+  });
+
+  it("shows the scene only after the slow graphics work is done", async () => {
+    let finish = () => {};
+    flow.prepare.mockReturnValue(
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const { scene, canvas } = setUp();
+    await waitFor(() => expect(flow.prepare).toHaveBeenCalled());
+    expect(scene).toHaveAttribute("data-scene", "waiting");
+    expect(canvas()).toBeNull();
+    expect(frames).toHaveLength(0);
+    finish();
+    await waitFor(() => expect(scene).toHaveAttribute("data-scene", "live"));
+    expect(canvas()).not.toBeNull();
+  });
+
+  it("keeps the still image when it appeared during the slow graphics work", async () => {
+    const { scene, canvas } = setUp();
+    flow.prepare.mockImplementation(async () => {
+      scene.querySelector("img")!.style.opacity = "1";
+    });
+    await waitFor(() => expect(scene).toHaveAttribute("data-scene", "still"));
+    expect(canvas()).toBeNull();
+    expect(flow.dispose).toHaveBeenCalledTimes(1);
   });
 
   it("stops asking for frames when the intro is over", async () => {

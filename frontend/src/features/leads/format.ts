@@ -68,13 +68,6 @@ export function formatDate(value: string): string {
   });
 }
 
-/** First letters of the first and last word: "Rahim Uddin" becomes "RU". */
-export function initials(name: string): string {
-  const words = name.trim().split(/\s+/);
-  const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words;
-  return picked.map((word) => Array.from(word)[0] ?? "").join("").toUpperCase();
-}
-
 /** True when the text has enough digits to be worth a duplicate lookup. */
 export function looksLikePhone(value: string): boolean {
   return value.replace(/[^\d০-৯]/g, "").length >= 10;

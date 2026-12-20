@@ -265,7 +265,7 @@ export function LeadDetail({ leadId }: { leadId: string }) {
       <Card className="flex flex-col gap-5">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
           <div className="flex min-w-0 items-start gap-4">
-            <Avatar name={contact.full_name} />
+            <Avatar />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <h1 className="min-w-0 break-words text-2xl font-semibold tracking-tight text-slate-900">

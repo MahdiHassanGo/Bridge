@@ -12,6 +12,8 @@ const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 const WIDE_SCREEN = "(min-width: 1024px)";
 const MOUSE = "(hover: hover) and (pointer: fine)";
 const SMALL_SCREEN_FRAME_MS = 1000 / 30;
+/** After a longer pause the intro continues from where it was, instead of jumping ahead. */
+const LONGEST_STEP_MS = 100;
 const AT_REST = 0.002;
 
 type SceneState = "waiting" | "live" | "still";
@@ -65,7 +67,7 @@ function startScene(
   function draw(now: number) {
     frame = 0;
     // Real time, so a slow device shows fewer frames instead of a longer intro.
-    const elapsed = Math.min(Math.max(now - lastFrame, 0), 500);
+    const elapsed = Math.min(Math.max(now - lastFrame, 0), LONGEST_STEP_MS);
     // The small margin stops a 60 Hz screen from dropping to 20 frames per second.
     if (isWide || elapsed >= SMALL_SCREEN_FRAME_MS - 4) {
       lastFrame = now;
@@ -101,10 +103,19 @@ function startScene(
     wake();
   }
 
-  function resize() {
+  /** On a slow device or connection the still image comes first. The story is not replayed over it. */
+  function isStillShowing() {
+    return Number(getComputedStyle(still).opacity) > 0;
+  }
+
+  function fit() {
     if (!flow || host.clientWidth === 0) return;
     flow.resize(host.clientWidth, host.clientHeight);
-    flow.render(time, tilt);
+  }
+
+  function resize() {
+    fit();
+    flow?.render(time, tilt);
   }
 
   const visibility = new IntersectionObserver((entries) => {
@@ -116,6 +127,7 @@ function startScene(
   async function load() {
     const context = canvas.getContext("webgl2", {
       alpha: true,
+      // Drawing at twice the size is not enough: without this the card edges look jagged.
       antialias: true,
       powerPreference: "high-performance",
     });
@@ -131,10 +143,13 @@ function startScene(
         loadFont(600),
       ]);
       if (isStopped) return;
-      // On a slow connection the still image is already showing. Do not replay the story over it.
-      if (Number(getComputedStyle(still).opacity) > 0) return stop();
+      if (isStillShowing()) return stop();
       const layout = isWide ? "wide" : "tall";
       flow = createLeadFlow({ canvas, context, layout, fontFamily });
+      fit();
+      await flow.prepare();
+      if (isStopped) return;
+      if (isStillShowing()) return stop();
       resize();
       host.append(canvas);
       canvas.addEventListener("webglcontextlost", stop);

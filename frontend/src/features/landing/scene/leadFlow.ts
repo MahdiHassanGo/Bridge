@@ -7,6 +7,7 @@ import {
   CanvasTexture,
   CubicBezierCurve3,
   DirectionalLight,
+  Euler,
   ExtrudeGeometry,
   Group,
   Mesh,
@@ -15,6 +16,7 @@ import {
   PCFSoftShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
+  Quaternion,
   Scene,
   ShadowMaterial,
   SphereGeometry,
@@ -38,6 +40,7 @@ import {
 import {
   INQUIRY,
   inquiryAt,
+  INTRO_SECONDS,
   LAYOUTS,
   pathAt,
   ROW,
@@ -64,10 +67,17 @@ export interface LeadFlowOptions {
 }
 
 export interface LeadFlow {
+  /** Do the slow graphics work in small steps, so the first visible frames are not held up. */
+  prepare(): Promise<void>;
   /** `time` is in seconds. `tilt` follows the pointer, from -1 to 1 on each axis. */
   render(time: number, tilt: { x: number; y: number }): void;
   resize(width: number, height: number): void;
   dispose(): void;
+}
+
+/** Let the browser draw and answer input before the next step. */
+function nextTask() {
+  return new Promise<void>((resolve) => window.setTimeout(resolve, 0));
 }
 
 /** A rounded slab whose front face sits at z = 0. */
@@ -114,18 +124,20 @@ export function createLeadFlow({
     canvas,
     context,
     alpha: true,
-    antialias: true,
   });
-  // Cap buffer density to keep tilted card text crisp without crushing integrated GPUs on reload.
+  // At least 2 on desktop at rest, even on a normal monitor. Small text on tilted cards needs it.
+  // While the cards move nobody can read them that closely, so fewer pixels keep it smooth.
   const density = window.devicePixelRatio || 1;
-  renderer.setPixelRatio(
-    isWide
-      ? Math.min(Math.max(density, 1), 1.75)
-      : Math.min(Math.max(density, 1), 1.5),
-  );
+  const restingRatio = isWide
+    ? Math.min(Math.max(density, 2), 2.5)
+    : Math.min(Math.max(density, 1.5), 2);
+  const movingRatio = Math.min(Math.max(density, 1.5), restingRatio);
+  renderer.setPixelRatio(restingRatio);
   renderer.setClearColor(0x000000, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
+  // Shadows are costly, so render() asks for new ones only while the cards move.
+  renderer.shadowMap.autoUpdate = false;
 
   const geometries = new Set<BufferGeometry>();
   const materials = new Set<Material>();
@@ -148,8 +160,17 @@ export function createLeadFlow({
   const scene = new Scene();
   const { fov } = layout.camera;
   const camera = new PerspectiveCamera(fov, 1, 1, 60);
+  const { turn } = layout;
   const world = new Group();
-  scene.add(world);
+  world.rotation.set(turn.x, turn.y, turn.z);
+  // The pointer moves the camera around the scene, not the scene itself. It looks the same,
+  // and the cards keep their place under the light, so their shadows can be reused.
+  const rig = new Group();
+  rig.add(camera);
+  scene.add(world, rig);
+  const tilted = new Quaternion();
+  const tiltedTurn = new Euler();
+  let drawnTime = -1;
 
   scene.add(new AmbientLight(0xdfe8ff, 1.75));
   const sun = new DirectionalLight(0xffffff, 1.75);
@@ -286,43 +307,60 @@ export function createLeadFlow({
     return { line, ports };
   });
 
-  // Pre-compile shaders before the first animated frame to avoid a reload hitch.
-  renderer.compile(scene, camera);
+  function pose(time: number) {
+    paths.forEach(({ line, ports: [first, last] }, index) => {
+      const drawn = pathAt(index, time);
+      // Each segment of the tube is two triangles per side.
+      line.geometry.setDrawRange(
+        0,
+        Math.round(drawn * PATH_SEGMENTS) * PATH_SIDES * 6,
+      );
+      first.visible = drawn > 0;
+      last.visible = drawn > 0.98;
+    });
+    inquiries.forEach((group, index) => {
+      const place = inquiryAt(layout, index, time);
+      moveTo(group, place);
+      group.visible = place.scale > 0.01;
+      group.scale.setScalar(Math.max(place.scale, 0.01));
+    });
+    rows.forEach(({ group, label }, index) => {
+      const place = rowAt(layout, index, time);
+      moveTo(group, place);
+      group.visible = place.scale > 0.01;
+      group.scale.setScalar(Math.max(place.scale, 0.01));
+      label.visible = place.label > 0.01;
+      label.scale.setScalar(Math.max(place.label, 0.01));
+    });
+  }
+
+  function render(time: number, tilt: { x: number; y: number }) {
+    const shownTime = Math.min(time, INTRO_SECONDS);
+    if (shownTime !== drawnTime) {
+      drawnTime = shownTime;
+      pose(shownTime);
+      const ratio = shownTime < INTRO_SECONDS ? movingRatio : restingRatio;
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
+      renderer.shadowMap.needsUpdate = true;
+    }
+    tiltedTurn.set(turn.x + tilt.y * 0.035, turn.y + tilt.x * 0.06, turn.z);
+    tilted.setFromEuler(tiltedTurn).invert();
+    rig.quaternion.copy(world.quaternion).multiply(tilted);
+    renderer.render(scene, camera);
+  }
 
   return {
-    render(time, tilt) {
-      const { turn } = layout;
-      world.rotation.set(
-        turn.x + tilt.y * 0.035,
-        turn.y + tilt.x * 0.06,
-        turn.z,
-      );
-      paths.forEach(({ line, ports: [first, last] }, index) => {
-        const drawn = pathAt(index, time);
-        // Each segment of the tube is two triangles per side.
-        line.geometry.setDrawRange(
-          0,
-          Math.round(drawn * PATH_SEGMENTS) * PATH_SIDES * 6,
-        );
-        first.visible = drawn > 0;
-        last.visible = drawn > 0.98;
-      });
-      inquiries.forEach((group, index) => {
-        const pose = inquiryAt(layout, index, time);
-        moveTo(group, pose);
-        group.visible = pose.scale > 0.01;
-        group.scale.setScalar(Math.max(pose.scale, 0.01));
-      });
-      rows.forEach(({ group, label }, index) => {
-        const pose = rowAt(layout, index, time);
-        moveTo(group, pose);
-        group.visible = pose.scale > 0.01;
-        group.scale.setScalar(Math.max(pose.scale, 0.01));
-        label.visible = pose.label > 0.01;
-        label.scale.setScalar(Math.max(pose.label, 0.01));
-      });
-      renderer.render(scene, camera);
+    async prepare() {
+      await renderer.compileAsync(scene, camera);
+      for (const texture of textures) {
+        renderer.initTexture(texture);
+        await nextTask();
+      }
+      // The last frame uses every part once, shadows included.
+      render(INTRO_SECONDS, { x: 0, y: 0 });
+      await nextTask();
     },
+    render,
     resize(width, height) {
       const { frame } = layout;
       const aspect = width / height;

@@ -1,12 +1,67 @@
 @import "tailwindcss";
 
+:root {
+  --bridge-primary: rgb(45, 97, 135);
+  --bridge-accent: rgb(40, 171, 185);
+  --bridge-cream: rgb(239, 250, 211);
+  --bridge-sage: rgb(168, 221, 168);
+  --bridge-ink: rgb(18, 41, 54);
+  --bridge-canvas: color-mix(in srgb, var(--bridge-cream) 36%, white);
+  --bridge-inverse: color-mix(in srgb, var(--bridge-primary) 42%, var(--bridge-ink));
+  --bridge-line: color-mix(in srgb, var(--bridge-primary) 21%, white);
+}
+
 @theme inline {
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* Use these colors for new UI. Pair white with brand and inverse. Pair ink with the accent and light surfaces. */
+  --color-brand: var(--bridge-primary);
+  --color-brand-accent: var(--bridge-accent);
+  --color-brand-cream: var(--bridge-cream);
+  --color-brand-sage: var(--bridge-sage);
+  --color-canvas: var(--bridge-canvas);
+  --color-ink: var(--bridge-ink);
+  --color-inverse: var(--bridge-inverse);
+  --color-divider: var(--bridge-line);
+
+  /* Existing Tailwind utilities follow the theme across the landing page and CRM. */
+  --color-blue-50: color-mix(in srgb, var(--bridge-accent) 8%, white);
+  --color-blue-100: color-mix(in srgb, var(--bridge-accent) 15%, white);
+  --color-blue-200: color-mix(in srgb, var(--bridge-accent) 32%, white);
+  --color-blue-300: color-mix(in srgb, var(--bridge-accent) 43%, white);
+  --color-blue-400: var(--bridge-accent);
+  --color-blue-600: color-mix(in srgb, var(--bridge-primary) 86%, var(--bridge-accent));
+  --color-blue-700: var(--bridge-primary);
+  --color-blue-800: color-mix(in srgb, var(--bridge-primary) 66%, var(--bridge-ink));
+  --color-blue-950: var(--bridge-inverse);
+
+  --color-slate-50: var(--bridge-canvas);
+  --color-slate-100: color-mix(in srgb, var(--bridge-sage) 24%, white);
+  --color-slate-200: var(--bridge-line);
+  --color-slate-300: color-mix(in srgb, var(--bridge-primary) 27%, white);
+  --color-slate-400: color-mix(in srgb, var(--bridge-ink) 65%, white);
+  --color-slate-500: color-mix(in srgb, var(--bridge-ink) 75%, white);
+  --color-slate-600: color-mix(in srgb, var(--bridge-ink) 84%, white);
+  --color-slate-700: color-mix(in srgb, var(--bridge-ink) 91%, white);
+  --color-slate-800: color-mix(in srgb, var(--bridge-ink) 95%, white);
+  --color-slate-900: var(--bridge-ink);
+  --color-slate-950: var(--bridge-inverse);
+
+  --color-emerald-50: color-mix(in srgb, var(--bridge-sage) 32%, white);
+  --color-emerald-100: color-mix(in srgb, var(--bridge-sage) 55%, white);
+  --color-emerald-200: var(--bridge-sage);
+  --color-emerald-700: color-mix(in srgb, var(--bridge-ink) 72%, var(--bridge-sage));
+  --color-emerald-800: color-mix(in srgb, var(--bridge-ink) 85%, var(--bridge-sage));
 }
 
 body {
   font-family: var(--font-sans);
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--bridge-canvas);
+  color: var(--bridge-ink);
+}
+
+::selection {
+  background-color: var(--bridge-sage);
+  color: var(--bridge-ink);
 }

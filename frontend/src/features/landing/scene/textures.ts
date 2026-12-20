@@ -120,20 +120,27 @@ function drawBadge(
 
 type Size = { width: number; height: number };
 
-export function drawInquiry(item: Inquiry, size: Size, font: string) {
+export interface TextureColors {
+  ink: string;
+  primary: string;
+  cream: string;
+  sage: string;
+}
+
+export function drawInquiry(item: Inquiry, size: Size, font: string, colors: TextureColors) {
   const { canvas, context: c } = makeCanvas(size);
   fillWhite(c);
   drawBadge(c, item.source, 24, canvas.height * 0.28, font);
-  c.fillStyle = "#0f172a";
+  c.fillStyle = colors.ink;
   c.font = `600 58px ${font}`;
   c.fillText(item.message, 26, canvas.height * 0.73, canvas.width - 44);
   return canvas;
 }
 
-export function drawRow(row: BoardRow, size: Size, font: string) {
+export function drawRow(row: BoardRow, size: Size, font: string, colors: TextureColors) {
   const { canvas, context: c } = makeCanvas(size);
   fillWhite(c);
-  c.fillStyle = "#0f172a";
+  c.fillStyle = colors.ink;
   c.font = `600 64px ${font}`;
   c.fillText(row.title, 30, canvas.height * 0.27, canvas.width - 330);
   drawBadge(c, row.source, 28, canvas.height * 0.74, font);
@@ -144,26 +151,27 @@ export function drawStatus(
   status: BoardRow["status"],
   size: Size,
   font: string,
+  colors: TextureColors,
 ) {
   const { canvas, context: c } = makeCanvas(size);
   const { width, height } = canvas;
   const isNew = status === "New";
   // The same white as the card, so the rounded ends have no dark fringe.
   fillWhite(c);
-  c.fillStyle = isNew ? "#1d4ed8" : "#dbeafe";
+  c.fillStyle = isNew ? colors.primary : colors.sage;
   c.beginPath();
   c.roundRect(2, 2, width - 4, height - 4, height / 2);
   c.fill();
-  c.fillStyle = isNew ? "#ffffff" : "#1e40af";
+  c.fillStyle = isNew ? colors.cream : colors.ink;
   c.font = `600 ${BADGE_FONT_SIZE}px ${font}`;
   c.textAlign = "center";
   c.fillText(status, width / 2, height / 2 + 2);
   return canvas;
 }
 
-export function drawBoardTitle(size: Size, font: string) {
+export function drawBoardTitle(size: Size, font: string, colors: TextureColors) {
   const { canvas, context: c } = makeCanvas(size);
-  c.fillStyle = "#ffffff";
+  c.fillStyle = colors.cream;
   c.font = `600 96px ${font}`;
   c.fillText("Leads", 4, canvas.height / 2);
   return canvas;

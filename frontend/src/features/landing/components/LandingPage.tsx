@@ -16,8 +16,6 @@ import {
 } from "@/features/landing/components/Motion";
 import { LANDING_IMAGES } from "@/features/landing/images";
 
-/** The navy of the hero. The 3D scene is lit to match it. */
-const NAVY = "bg-[#101c3f]";
 const CONTAINER = "mx-auto w-full max-w-7xl px-5 sm:px-8";
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700";
@@ -117,7 +115,7 @@ function Logo() {
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
-        className="h-8 w-8 text-blue-400"
+        className="h-8 w-8 text-brand-accent"
       >
         <path d="M2 22h28M9 6v20M23 6v20" />
         <path d="M2 16Q7 14 9 7Q16 21 23 7Q25 14 30 16" />
@@ -141,7 +139,7 @@ function DemoLink({ className = "" }: { className?: string }) {
 export function LandingPage() {
   return (
     <MotionRoot>
-      <div className="bg-white text-slate-900">
+      <div className="bg-white text-ink">
         <Toaster />
         <a
           href="#main"
@@ -169,7 +167,7 @@ export function LandingPage() {
 /** 56 px high, so that a toast, which starts 64 px from the top, sits just below it. */
 function Header() {
   return (
-    <header className={`sticky top-0 z-40 text-white ${NAVY}`}>
+    <header className="sticky top-0 z-40 bg-inverse text-white">
       <div
         className={`${CONTAINER} flex h-14 items-center justify-between gap-4`}
       >
@@ -206,7 +204,7 @@ function Header() {
 
 function Hero() {
   return (
-    <section className={`relative overflow-hidden text-white ${NAVY}`}>
+    <section className="relative overflow-hidden bg-inverse text-white">
       <div
         className={`${CONTAINER} lg:flex lg:min-h-[clamp(40rem,100svh,56rem)] lg:items-center lg:pb-24`}
       >
@@ -226,7 +224,7 @@ function Hero() {
           </Enter>
           <Enter delay={0.16}>
             <div className="mt-8 flex flex-wrap gap-3 sm:gap-4 lg:mt-10">
-              <DemoLink className="inline-flex h-14 bg-blue-600 px-6 text-base text-white inset-ring inset-ring-white/20 hover:bg-blue-700 sm:px-8" />
+              <DemoLink className="inline-flex h-14 bg-brand-accent px-6 text-base text-ink hover:bg-brand-sage sm:px-8" />
               <LiftLink
                 href="#product"
                 className={`inline-flex h-14 items-center justify-center whitespace-nowrap rounded-lg px-5 font-medium text-white inset-ring inset-ring-white/35 hover:bg-white/10 sm:px-7 ${FOCUS_DARK}`}
@@ -313,7 +311,7 @@ function Product() {
   return (
     <section
       id="product"
-      className={`scroll-mt-14 overflow-hidden ${NAVY} py-20 text-white lg:py-32`}
+      className="scroll-mt-14 overflow-hidden bg-inverse py-20 text-white lg:py-32"
     >
       <div className={CONTAINER}>
         <Reveal className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-20">
@@ -468,7 +466,7 @@ function HowItWorks() {
 function Demo() {
   const { demo } = LANDING_IMAGES;
   return (
-    <section id="demo" className="scroll-mt-14 bg-blue-700 text-white">
+    <section id="demo" className="scroll-mt-14 bg-brand text-white">
       <div
         className={`${CONTAINER} grid gap-12 py-20 lg:grid-cols-2 lg:gap-20 lg:py-28`}
       >
@@ -527,9 +525,7 @@ function Questions() {
 
 function Footer() {
   return (
-    <footer
-      className={`overflow-hidden rounded-t-[2.5rem] text-white lg:rounded-t-[4rem] ${NAVY}`}
-    >
+    <footer className="overflow-hidden rounded-t-[2.5rem] bg-inverse text-white lg:rounded-t-[4rem]">
       <div
         className={`${CONTAINER} grid gap-10 pb-16 pt-20 lg:grid-cols-12 lg:items-end lg:gap-14 lg:pb-24 lg:pt-0`}
       >
@@ -547,7 +543,7 @@ function Footer() {
             height={260}
             className="hidden min-h-0 w-full flex-1 text-blue-400 lg:block"
           />
-          <DemoLink className="flex h-16 w-full bg-blue-600 px-8 text-lg text-white inset-ring inset-ring-white/20 hover:bg-blue-700 sm:w-72 lg:w-full" />
+          <DemoLink className="flex h-16 w-full bg-brand-accent px-8 text-lg text-ink hover:bg-brand-sage sm:w-72 lg:w-full" />
         </div>
       </div>
 

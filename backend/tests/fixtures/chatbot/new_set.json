@@ -1,0 +1,406 @@
+{
+ "about": "Written before the code and not used for tuning. Do not change it to raise a score.",
+ "reference": "2026-12-20T12:00:00+06:00",
+ "cases": [
+  {
+   "id": "n-en-01",
+   "language": "en",
+   "as": "head_dhaka",
+   "question": "How many customers are in my team's CRM?",
+   "expected": {
+    "lookup": "find_contacts",
+    "total": 8
+   }
+  },
+  {
+   "id": "n-en-02",
+   "language": "en",
+   "as": "admin",
+   "question": "List the leads that came from the website",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 3,
+    "records": [
+     "CRM software for 15 users",
+     "Solar panel for factory roof",
+     "Website enquiry: Lamia Noor"
+    ]
+   }
+  },
+  {
+   "id": "n-en-03",
+   "language": "en",
+   "as": "rep3",
+   "question": "Give me a summary of Shahin Alam",
+   "expected": {
+    "lookup": "customer",
+    "records": [
+     "Bulk order, 500 office chairs"
+    ],
+    "text": [
+     "Alam Enterprise",
+     "29,00,000"
+    ]
+   }
+  },
+  {
+   "id": "n-en-04",
+   "language": "en",
+   "as": "admin",
+   "question": "How much revenue did we close in November?",
+   "expected": {
+    "lookup": "find_deals",
+    "total": 1,
+    "records": [
+     "Restaurant marketing deal"
+    ],
+    "text": [
+     "40,000"
+    ]
+   }
+  },
+  {
+   "id": "n-en-05",
+   "language": "en",
+   "as": "admin",
+   "question": "Compare the performance of my sales reps",
+   "expected": {
+    "lookup": "performance",
+    "text": [
+     "Arif Rahman",
+     "Mim Akter",
+     "Sohel Rana"
+    ]
+   }
+  },
+  {
+   "id": "n-en-06",
+   "language": "en",
+   "as": "rep1",
+   "question": "What calls were logged in the last 7 days?",
+   "expected": {
+    "lookup": "find_activities",
+    "total": 1,
+    "text": [
+     "18 Dec 2026"
+    ]
+   }
+  },
+  {
+   "id": "n-en-07",
+   "language": "en",
+   "as": "admin",
+   "question": "Which leads have nobody assigned?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 1,
+    "records": [
+     "Website enquiry: Lamia Noor"
+    ]
+   }
+  },
+  {
+   "id": "n-en-08",
+   "language": "en",
+   "as": "rep2",
+   "question": "Why did we lose the Duplex deal?",
+   "expected": {
+    "lookup": "find_deals",
+    "total": 1,
+    "records": [
+     "Duplex deal"
+    ],
+    "text": [
+     "Pricing Too High"
+    ]
+   }
+  },
+  {
+   "id": "n-en-09",
+   "language": "en",
+   "as": "rep1",
+   "question": "And how many of those are qualified?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 1,
+    "records": [
+     "3 bed flat in Dhanmondi"
+    ]
+   },
+   "before": "How many leads do I have?"
+  },
+  {
+   "id": "n-en-10",
+   "language": "en",
+   "as": "rep1",
+   "question": "How many leads does Sohel have?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 0,
+    "records": []
+   }
+  },
+  {
+   "id": "n-bl-01",
+   "language": "banglish",
+   "as": "head_dhaka",
+   "question": "amader team e mot koto gula lead?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 8
+   }
+  },
+  {
+   "id": "n-bl-02",
+   "language": "banglish",
+   "as": "rep1",
+   "question": "ei shoptahe ki ki lead eshechhe",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 3,
+    "records": [
+     "CRM software for 15 users",
+     "Wedding photography package",
+     "দোকানের সাইনবোর্ড"
+    ]
+   }
+  },
+  {
+   "id": "n-bl-03",
+   "language": "banglish",
+   "as": "rep1",
+   "question": "tanvir bhai er email ta dao to",
+   "expected": {
+    "lookup": "customer",
+    "records": [
+     "CRM software for 15 users"
+    ],
+    "text": [
+     "tanvir@example.com"
+    ]
+   }
+  },
+  {
+   "id": "n-bl-04",
+   "language": "banglish",
+   "as": "admin",
+   "question": "facebook theke asha lead koita",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 1,
+    "records": [
+     "Wedding photography package"
+    ]
+   }
+  },
+  {
+   "id": "n-bl-05",
+   "language": "banglish",
+   "as": "admin",
+   "question": "sobcheye boro deal konta",
+   "expected": {
+    "lookup": "find_deals",
+    "records": [
+     "Gulshan shop deal"
+    ],
+    "text": [
+     "1,40,00,000"
+    ]
+   }
+  },
+  {
+   "id": "n-bl-06",
+   "language": "banglish",
+   "as": "admin",
+   "question": "kon competitor er kache deal harsi?",
+   "expected": {
+    "lookup": "lost_deals",
+    "text": [
+     "Skyline Test"
+    ]
+   }
+  },
+  {
+   "id": "n-bl-07",
+   "language": "banglish",
+   "as": "head_dhaka",
+   "question": "mim er performance kemon?",
+   "expected": {
+    "lookup": "performance",
+    "text": [
+     "Mim Akter"
+    ]
+   }
+  },
+  {
+   "id": "n-bl-08",
+   "language": "banglish",
+   "as": "admin",
+   "question": "october e koto gulo lead dhukse",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 1,
+    "records": [
+     "Digital marketing for restaurant"
+    ]
+   }
+  },
+  {
+   "id": "n-bl-09",
+   "language": "banglish",
+   "as": "rep1",
+   "question": "nusrat er lead er status ki",
+   "expected": {
+    "lookup": "customer",
+    "records": [
+     "Office space in Banani"
+    ],
+    "text": [
+     "Contacted"
+    ]
+   }
+  },
+  {
+   "id": "n-bl-10",
+   "language": "banglish",
+   "as": "rep1",
+   "question": "rahim er lead ta converted kore dao",
+   "expected": {
+    "lookup": "change_request"
+   }
+  },
+  {
+   "id": "n-bn-01",
+   "language": "bn",
+   "as": "head_dhaka",
+   "question": "গত মাসে কতগুলো লিড এসেছিল?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 2,
+    "records": [
+     "Office space in Banani",
+     "Shop in Gulshan 1"
+    ]
+   }
+  },
+  {
+   "id": "n-bn-02",
+   "language": "bn",
+   "as": "admin",
+   "question": "নেগোশিয়েশন পর্যায়ে কোন ডিল আছে?",
+   "expected": {
+    "lookup": "find_deals",
+    "total": 1,
+    "records": [
+     "Dhanmondi flat deal"
+    ]
+   }
+  },
+  {
+   "id": "n-bn-03",
+   "language": "bn",
+   "as": "rep1",
+   "question": "সাদিয়া ইসলামের বাজেট কত?",
+   "expected": {
+    "lookup": "customer",
+    "records": [
+     "Wedding photography package"
+    ],
+    "text": [
+     "60,000"
+    ]
+   }
+  },
+  {
+   "id": "n-bn-04",
+   "language": "bn",
+   "as": "admin",
+   "question": "আমাদের কনভার্শন রেট কত?",
+   "expected": {
+    "lookup": "performance",
+    "text": [
+     "18.2%"
+    ]
+   }
+  },
+  {
+   "id": "n-bn-05",
+   "language": "bn",
+   "as": "admin",
+   "question": "১ কোটি টাকার বেশি বাজেটের লিড আছে?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 1,
+    "records": [
+     "Shop in Gulshan 1"
+    ]
+   }
+  },
+  {
+   "id": "n-bn-06",
+   "language": "bn",
+   "as": "rep2",
+   "question": "ফারজানা হক সম্পর্কে সংক্ষেপে বলো",
+   "expected": {
+    "lookup": "customer",
+    "records": [
+     "Digital marketing for restaurant"
+    ],
+    "text": [
+     "Haque Kitchen"
+    ]
+   }
+  },
+  {
+   "id": "n-bn-07",
+   "language": "bn",
+   "as": "admin",
+   "question": "এ পর্যন্ত কয়টা ডিল জিতেছি?",
+   "expected": {
+    "lookup": "find_deals",
+    "total": 2,
+    "records": [
+     "Restaurant marketing deal",
+     "Office chairs deal"
+    ]
+   }
+  },
+  {
+   "id": "n-bn-08",
+   "language": "bn",
+   "as": "rep1",
+   "question": "কার কার সাথে অনেকদিন যোগাযোগ হয়নি?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 1,
+    "records": [
+     "Office space in Banani"
+    ]
+   }
+  },
+  {
+   "id": "n-bn-09",
+   "language": "bn",
+   "as": "rep1",
+   "question": "আজকের আবহাওয়া কেমন?",
+   "expected": {
+    "lookup": "help"
+   }
+  },
+  {
+   "id": "n-bn-10",
+   "language": "bn",
+   "as": "rep3",
+   "question": "মিতু রহমানের লিডটা কোন অবস্থায় আছে?",
+   "expected": {
+    "lookup": "customer",
+    "records": [
+     "Solar panel for factory roof"
+    ],
+    "text": [
+     "New"
+    ]
+   }
+  }
+ ]
+}

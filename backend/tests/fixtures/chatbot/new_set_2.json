@@ -1,0 +1,207 @@
+{
+ "about": "Written after the rules were changed because of new_set.json, and scored once. Do not change it to raise a score.",
+ "reference": "2026-12-20T12:00:00+06:00",
+ "cases": [
+  {
+   "id": "s-en-01",
+   "language": "en",
+   "as": "rep2",
+   "question": "Which of my leads are still open?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 1,
+    "records": [
+     "Shop in Gulshan 1"
+    ]
+   }
+  },
+  {
+   "id": "s-en-02",
+   "language": "en",
+   "as": "admin",
+   "question": "What is the total value of deals won by Mim?",
+   "expected": {
+    "lookup": "find_deals",
+    "total": 1,
+    "records": [
+     "Restaurant marketing deal"
+    ],
+    "text": [
+     "40,000"
+    ]
+   }
+  },
+  {
+   "id": "s-en-03",
+   "language": "en",
+   "as": "head_ctg",
+   "question": "How many leads does my team have?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 2,
+    "records": [
+     "Bulk order, 500 office chairs",
+     "Solar panel for factory roof"
+    ]
+   }
+  },
+  {
+   "id": "s-en-04",
+   "language": "en",
+   "as": "rep1",
+   "question": "Who is Tanvir Ahmed and what does he need?",
+   "expected": {
+    "lookup": "customer",
+    "records": [
+     "CRM software for 15 users"
+    ],
+    "text": [
+     "Wants a demo"
+    ]
+   }
+  },
+  {
+   "id": "s-en-05",
+   "language": "en",
+   "as": "admin",
+   "question": "Show deals expected to close this month",
+   "expected": {
+    "lookup": "find_deals",
+    "total": 1,
+    "records": [
+     "Dhanmondi flat deal"
+    ]
+   }
+  },
+  {
+   "id": "s-bl-01",
+   "language": "banglish",
+   "as": "rep3",
+   "question": "amar converted lead koyta?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 1,
+    "records": [
+     "Bulk order, 500 office chairs"
+    ]
+   }
+  },
+  {
+   "id": "s-bl-02",
+   "language": "banglish",
+   "as": "admin",
+   "question": "ajke kono lead asheche?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 0,
+    "records": []
+   }
+  },
+  {
+   "id": "s-bl-03",
+   "language": "banglish",
+   "as": "rep1",
+   "question": "solar panel er lead ta kar?",
+   "expected": {
+    "lookup": "customer",
+    "total": 0,
+    "records": [],
+    "absent": [
+     "Mitu",
+     "Sohel"
+    ]
+   }
+  },
+  {
+   "id": "s-bl-04",
+   "language": "banglish",
+   "as": "admin",
+   "question": "november e koyta deal harsi ar karon ki?",
+   "expected": {
+    "lookup": "lost_deals",
+    "total": 1,
+    "text": [
+     "Pricing Too High: 1"
+    ]
+   }
+  },
+  {
+   "id": "s-bl-05",
+   "language": "banglish",
+   "as": "head_dhaka",
+   "question": "karim mia r phone number ta koto",
+   "expected": {
+    "lookup": "customer",
+    "records": [
+     "Shop in Gulshan 1"
+    ],
+    "text": [
+     "+8801700100005"
+    ]
+   }
+  },
+  {
+   "id": "s-bn-01",
+   "language": "bn",
+   "as": "admin",
+   "question": "অক্টোবরে কয়টা ডিল জিতেছি?",
+   "expected": {
+    "lookup": "find_deals",
+    "total": 0,
+    "records": []
+   }
+  },
+  {
+   "id": "s-bn-02",
+   "language": "bn",
+   "as": "rep2",
+   "question": "আমার সবচেয়ে বড় ডিল কোনটা?",
+   "expected": {
+    "lookup": "find_deals",
+    "records": [
+     "Gulshan shop deal"
+    ]
+   }
+  },
+  {
+   "id": "s-bn-03",
+   "language": "bn",
+   "as": "admin",
+   "question": "রেফারেল থেকে আসা লিডগুলোর মোট বাজেট কত?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 2,
+    "records": [
+     "Office space in Banani",
+     "Bulk order, 500 office chairs"
+    ],
+    "text": [
+     "31,50,000"
+    ]
+   }
+  },
+  {
+   "id": "s-bn-04",
+   "language": "bn",
+   "as": "head_dhaka",
+   "question": "মিম আক্তারের কয়টা লিড কনভার্ট হয়েছে?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 1,
+    "records": [
+     "Digital marketing for restaurant"
+    ]
+   }
+  },
+  {
+   "id": "s-bn-05",
+   "language": "bn",
+   "as": "rep1",
+   "question": "গত ৭ দিনে কার সাথে কথা হয়েছে?",
+   "expected": {
+    "lookup": "find_activities",
+    "total": 2
+   }
+  }
+ ]
+}

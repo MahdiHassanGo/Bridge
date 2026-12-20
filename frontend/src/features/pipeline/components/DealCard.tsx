@@ -151,8 +151,8 @@ function DealCardComponent({
         isDragging
           ? "border border-transparent bg-transparent shadow-none"
           : isOverlay
-            ? "border border-slate-200/80 bg-white shadow-[0_22px_38px_-10px_rgba(9,30,66,0.28),0_8px_16px_-6px_rgba(9,30,66,0.14)]"
-            : "border border-transparent bg-white shadow-[0_1px_1px_rgba(9,30,66,0.16),0_0_1px_rgba(9,30,66,0.12)] hover:border-slate-300 hover:shadow-[0_4px_10px_rgba(9,30,66,0.12)]"
+            ? "border border-slate-200/80 bg-white shadow-[0_22px_38px_-10px_rgba(18,41,54,0.28),0_8px_16px_-6px_rgba(18,41,54,0.14)]"
+            : "border border-transparent bg-white shadow-[0_1px_1px_rgba(18,41,54,0.16),0_0_1px_rgba(18,41,54,0.12)] hover:border-slate-300 hover:shadow-[0_4px_10px_rgba(18,41,54,0.12)]"
       }`}
     >
       {isDragging ? (
@@ -161,7 +161,7 @@ function DealCardComponent({
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
-          className="pointer-events-none absolute inset-0 rounded-lg bg-[#091e42]/[0.08]"
+          className="pointer-events-none absolute inset-0 rounded-lg bg-ink/10"
         />
       ) : null}
       <div className={isDragging ? "opacity-0" : undefined}>

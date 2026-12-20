@@ -45,7 +45,7 @@ export function PipelineColumn({
       className={`flex max-h-full min-h-0 min-w-[215px] flex-1 flex-col overflow-hidden rounded-xl ring-1 transition-all duration-200 ${
         isOver
           ? "bg-blue-50/50 ring-blue-300/80"
-          : "bg-[#f1f2f4] ring-slate-200/70"
+          : "bg-slate-100/80 ring-slate-200/70"
       }`}
     >
       {/* Separated column header */}

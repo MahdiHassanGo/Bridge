@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --bridge-primary: rgb(45, 97, 135);
-  --bridge-accent: rgb(40, 171, 185);
-  --bridge-cream: rgb(239, 250, 211);
-  --bridge-sage: rgb(168, 221, 168);
-  --bridge-ink: rgb(18, 41, 54);
+  --bridge-primary: rgb(230, 87, 71);
+  --bridge-accent: rgb(245, 196, 107);
+  --bridge-cream: rgb(250, 235, 149);
+  --bridge-sage: rgb(144, 220, 202);
+  --bridge-ink: rgb(36, 22, 21);
   --bridge-canvas: color-mix(in srgb, var(--bridge-cream) 36%, white);
   --bridge-inverse: color-mix(in srgb, var(--bridge-primary) 42%, var(--bridge-ink));
   --bridge-line: color-mix(in srgb, var(--bridge-primary) 21%, white);
@@ -15,7 +15,7 @@
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
-  /* Use these colors for new UI. Pair white with brand and inverse. Pair ink with the accent and light surfaces. */
+  /* Pair white with inverse and ink with the four brand colors. */
   --color-brand: var(--bridge-primary);
   --color-brand-accent: var(--bridge-accent);
   --color-brand-cream: var(--bridge-cream);
@@ -31,8 +31,8 @@
   --color-blue-200: color-mix(in srgb, var(--bridge-accent) 32%, white);
   --color-blue-300: color-mix(in srgb, var(--bridge-accent) 43%, white);
   --color-blue-400: var(--bridge-accent);
-  --color-blue-600: color-mix(in srgb, var(--bridge-primary) 86%, var(--bridge-accent));
-  --color-blue-700: var(--bridge-primary);
+  --color-blue-600: color-mix(in srgb, var(--bridge-primary) 80%, var(--bridge-ink));
+  --color-blue-700: color-mix(in srgb, var(--bridge-primary) 73%, var(--bridge-ink));
   --color-blue-800: color-mix(in srgb, var(--bridge-primary) 66%, var(--bridge-ink));
   --color-blue-950: var(--bridge-inverse);
 

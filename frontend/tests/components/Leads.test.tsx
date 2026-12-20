@@ -74,7 +74,7 @@ function mockApi(route: Route) {
     calls.push({ url, init });
     const routed = route(url, init);
     if (routed) return routed;
-    if (url.includes("/api/v1/activities")) {
+    if (url.includes("/api/v1/activities") || url.includes("/api/v1/deals?lead_id=")) {
       return json({ items: [], next_cursor: null });
     }
     return json({ detail: `Unexpected call: ${url}` }, 500);

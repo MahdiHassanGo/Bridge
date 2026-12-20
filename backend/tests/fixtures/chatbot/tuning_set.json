@@ -1,0 +1,398 @@
+{
+ "about": "Used while tuning the rules and the Gemini instructions.",
+ "reference": "2026-12-20T12:00:00+06:00",
+ "cases": [
+  {
+   "id": "t-en-01",
+   "language": "en",
+   "as": "admin",
+   "question": "How many leads do we have?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 11
+   }
+  },
+  {
+   "id": "t-en-02",
+   "language": "en",
+   "as": "rep1",
+   "question": "Show my new leads",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 3,
+    "records": [
+     "CRM software for 15 users",
+     "Wedding photography package",
+     "দোকানের সাইনবোর্ড"
+    ]
+   }
+  },
+  {
+   "id": "t-en-03",
+   "language": "en",
+   "as": "rep1",
+   "question": "What is Rahim's phone number?",
+   "expected": {
+    "lookup": "customer",
+    "records": [
+     "3 bed flat in Dhanmondi"
+    ],
+    "text": [
+     "+8801700100001"
+    ]
+   }
+  },
+  {
+   "id": "t-en-04",
+   "language": "en",
+   "as": "head_dhaka",
+   "question": "Which open deals do we have and what are they worth?",
+   "expected": {
+    "lookup": "find_deals",
+    "total": 2,
+    "records": [
+     "Dhanmondi flat deal",
+     "Gulshan shop deal"
+    ],
+    "text": [
+     "2,18,00,000"
+    ]
+   }
+  },
+  {
+   "id": "t-en-05",
+   "language": "en",
+   "as": "admin",
+   "question": "How many deals did we lose this month?",
+   "expected": {
+    "lookup": "find_deals",
+    "total": 2,
+    "records": [
+     "Duplex deal",
+     "Banani office deal"
+    ]
+   }
+  },
+  {
+   "id": "t-en-06",
+   "language": "en",
+   "as": "admin",
+   "question": "Which lead source brings the most leads?",
+   "expected": {
+    "lookup": "performance",
+    "text": [
+     "Website: 3"
+    ]
+   }
+  },
+  {
+   "id": "t-en-07",
+   "language": "en",
+   "as": "head_dhaka",
+   "question": "Which leads have had no contact for 7 days?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 2,
+    "records": [
+     "Office space in Banani",
+     "Shop in Gulshan 1"
+    ]
+   }
+  },
+  {
+   "id": "t-en-08",
+   "language": "en",
+   "as": "rep1",
+   "question": "Which of my leads are hot?",
+   "expected": {
+    "lookup": "not_available"
+   }
+  },
+  {
+   "id": "t-en-09",
+   "language": "en",
+   "as": "rep1",
+   "question": "Delete the Banani lead",
+   "expected": {
+    "lookup": "change_request"
+   }
+  },
+  {
+   "id": "t-en-10",
+   "language": "en",
+   "as": "rep1",
+   "question": "Show me Karim Mia's details",
+   "expected": {
+    "lookup": "customer",
+    "total": 0,
+    "records": [],
+    "absent": [
+     "Gulshan"
+    ]
+   }
+  },
+  {
+   "id": "t-bl-01",
+   "language": "banglish",
+   "as": "rep1",
+   "question": "amar koyta lead ache?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 5
+   }
+  },
+  {
+   "id": "t-bl-02",
+   "language": "banglish",
+   "as": "admin",
+   "question": "ei mashe koyta notun lead asche?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 7
+   }
+  },
+  {
+   "id": "t-bl-03",
+   "language": "banglish",
+   "as": "rep1",
+   "question": "rahim er sathe last kobe kotha hoyeche?",
+   "expected": {
+    "lookup": "customer",
+    "records": [
+     "3 bed flat in Dhanmondi"
+    ],
+    "text": [
+     "18 Dec 2026"
+    ]
+   }
+  },
+  {
+   "id": "t-bl-04",
+   "language": "banglish",
+   "as": "admin",
+   "question": "50 lakh er beshi budget er lead gulo dekhao",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 3,
+    "records": [
+     "3 bed flat in Dhanmondi",
+     "Shop in Gulshan 1",
+     "Solar panel for factory roof"
+    ]
+   }
+  },
+  {
+   "id": "t-bl-05",
+   "language": "banglish",
+   "as": "admin",
+   "question": "gulshan er deal ta ekhon kon stage e?",
+   "expected": {
+    "lookup": "find_deals",
+    "total": 1,
+    "records": [
+     "Gulshan shop deal"
+    ],
+    "text": [
+     "Proposal Sent"
+    ]
+   }
+  },
+  {
+   "id": "t-bl-06",
+   "language": "banglish",
+   "as": "admin",
+   "question": "deal hariye jawar main karon ki?",
+   "expected": {
+    "lookup": "lost_deals",
+    "total": 3,
+    "text": [
+     "Pricing Too High: 2"
+    ]
+   }
+  },
+  {
+   "id": "t-bl-07",
+   "language": "banglish",
+   "as": "head_dhaka",
+   "question": "arif er koyta lead ache?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 5
+   }
+  },
+  {
+   "id": "t-bl-08",
+   "language": "banglish",
+   "as": "admin",
+   "question": "ei mashe koto takar deal jitechi?",
+   "expected": {
+    "lookup": "find_deals",
+    "total": 1,
+    "records": [
+     "Office chairs deal"
+    ],
+    "text": [
+     "29,00,000"
+    ]
+   }
+  },
+  {
+   "id": "t-bl-09",
+   "language": "banglish",
+   "as": "rep1",
+   "question": "tar budget koto?",
+   "expected": {
+    "lookup": "customer",
+    "records": [
+     "3 bed flat in Dhanmondi"
+    ],
+    "text": [
+     "80,00,000"
+    ]
+   },
+   "before": "rahim er details dao"
+  },
+  {
+   "id": "t-bl-10",
+   "language": "banglish",
+   "as": "rep1",
+   "question": "aj ke ke follow up korte hobe?",
+   "expected": {
+    "lookup": "not_available"
+   }
+  },
+  {
+   "id": "t-bn-01",
+   "language": "bn",
+   "as": "admin",
+   "question": "মোট কয়টা লিড আছে?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 11
+   }
+  },
+  {
+   "id": "t-bn-02",
+   "language": "bn",
+   "as": "rep1",
+   "question": "আমার নতুন লিডগুলো দেখাও",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 3,
+    "records": [
+     "CRM software for 15 users",
+     "Wedding photography package",
+     "দোকানের সাইনবোর্ড"
+    ]
+   }
+  },
+  {
+   "id": "t-bn-03",
+   "language": "bn",
+   "as": "rep1",
+   "question": "করিম শেখের ফোন নম্বর কত?",
+   "expected": {
+    "lookup": "customer",
+    "records": [
+     "দোকানের সাইনবোর্ড"
+    ],
+    "text": [
+     "+8801700100010"
+    ]
+   }
+  },
+  {
+   "id": "t-bn-04",
+   "language": "bn",
+   "as": "admin",
+   "question": "এই মাসে কয়টা ডিল হারিয়েছি?",
+   "expected": {
+    "lookup": "find_deals",
+    "total": 2,
+    "records": [
+     "Duplex deal",
+     "Banani office deal"
+    ]
+   }
+  },
+  {
+   "id": "t-bn-05",
+   "language": "bn",
+   "as": "admin",
+   "question": "হোয়াটসঅ্যাপ থেকে কয়টা লিড এসেছে?",
+   "expected": {
+    "lookup": "find_leads",
+    "total": 2,
+    "records": [
+     "3 bed flat in Dhanmondi",
+     "দোকানের সাইনবোর্ড"
+    ]
+   }
+  },
+  {
+   "id": "t-bn-06",
+   "language": "bn",
+   "as": "head_dhaka",
+   "question": "সবচেয়ে বেশি বাজেটের লিড কোনটা?",
+   "expected": {
+    "lookup": "find_leads",
+    "records": [
+     "Shop in Gulshan 1"
+    ]
+   }
+  },
+  {
+   "id": "t-bn-07",
+   "language": "bn",
+   "as": "admin",
+   "question": "কোন সেলস রেপ সবচেয়ে ভালো করছে?",
+   "expected": {
+    "lookup": "performance",
+    "text": [
+     "Sohel Rana"
+    ]
+   }
+  },
+  {
+   "id": "t-bn-08",
+   "language": "bn",
+   "as": "rep1",
+   "question": "রহিমের সাথে শেষ কবে কথা হয়েছে?",
+   "expected": {
+    "lookup": "customer",
+    "records": [
+     "3 bed flat in Dhanmondi"
+    ],
+    "text": [
+     "18 Dec 2026"
+    ]
+   }
+  },
+  {
+   "id": "t-bn-09",
+   "language": "bn",
+   "as": "admin",
+   "question": "খোলা ডিলগুলোর মোট মূল্য কত?",
+   "expected": {
+    "lookup": "find_deals",
+    "total": 2,
+    "records": [
+     "Dhanmondi flat deal",
+     "Gulshan shop deal"
+    ],
+    "text": [
+     "2,18,00,000"
+    ]
+   }
+  },
+  {
+   "id": "t-bn-10",
+   "language": "bn",
+   "as": "rep1",
+   "question": "কোটেশন বানিয়ে দাও",
+   "expected": {
+    "lookup": "not_available"
+   }
+  }
+ ]
+}

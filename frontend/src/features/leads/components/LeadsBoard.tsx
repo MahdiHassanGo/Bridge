@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useState } from "react";
-import { Plus, Search, Users } from "lucide-react";
+import { MessageSquarePlus, Plus, Search, Users } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -72,10 +73,22 @@ export function LeadsBoard() {
             Every potential customer assigned to you or your team
           </p>
         </div>
-        <Button onClick={() => setShowForm(true)}>
-          <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-          New lead
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/leads/capture"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          >
+            <MessageSquarePlus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            New lead from chat
+          </Link>
+          <Button
+            onClick={() => setShowForm(true)}
+            className="flex-1 whitespace-nowrap"
+          >
+            <Plus className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
+            New lead
+          </Button>
+        </div>
       </div>
 
       {showForm ? (

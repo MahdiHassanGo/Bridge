@@ -1,0 +1,38 @@
+{
+  "description": "15 more invented conversations, written after the first held-out run and before the fixes it led to. null means the field must stay empty.",
+  "reference": "2026-12-20T10:00:00+06:00",
+  "cases": [
+    {"id": "k-bn-01", "language": "bn", "text": "নমস্কার, আমার নাম অমিত টেস্ট। একটা পুরনো মোটরসাইকেল বিক্রি করতে চাই না, কিনতে চাই। বাজেট দুই লাখ। ০১৭০০০০০৫০১",
+      "expected": {"name": "অমিত টেস্ট", "phone": "+8801700000501", "email": null, "requirement": ["মোটরসাইকেল"], "budget": [null, 200000], "urgency": null, "follow_up": [null, null]}},
+    {"id": "k-bn-02", "language": "bn", "text": "দোকানের জন্য সাইনবোর্ড বানাবো। কত দিন লাগে আর খরচ কেমন?",
+      "expected": {"name": null, "phone": null, "email": null, "requirement": ["সাইনবোর্ড"], "budget": [null, null], "urgency": null, "follow_up": [null, null]}},
+    {"id": "k-bn-03", "language": "bn", "text": "মঙ্গলবার সকাল ৯টায় ডাক্তার দেখাতে চাই। সিরিয়াল দেওয়া যাবে? ০১৮০০০০০৫০৩",
+      "expected": {"name": null, "phone": "+8801800000503", "email": null, "requirement": ["ডাক্তার"], "budget": [null, null], "urgency": "high", "follow_up": ["2026-12-22", "09:00"]}},
+    {"id": "k-bn-04", "language": "bn", "text": "[১৮/১২/২০২৬, ৯:১০ PM] শিলা টেস্ট: টিউটর লাগবে ক্লাস এইটের জন্য\n[১৮/১২/২০২৬, ৯:১২ PM] আমি: কোন এলাকায়?\n[১৮/১২/২০২৬, ৯:১৫ PM] শিলা টেস্ট: মোহাম্মদপুর। মাসে ৬ হাজারের মধ্যে",
+      "expected": {"name": "শিলা টেস্ট", "phone": null, "email": null, "requirement": ["টিউটর"], "budget": [null, 6000], "urgency": null, "follow_up": [null, null]}},
+    {"id": "k-bn-05", "language": "bn", "text": "দ্রুত একটা অ্যাম্বুলেন্স লাগবে, ঢাকা মেডিকেল যাবো।",
+      "expected": {"name": null, "phone": null, "email": null, "requirement": ["অ্যাম্বুলেন্স"], "budget": [null, null], "urgency": "high", "follow_up": [null, null]}},
+
+    {"id": "k-bl-01", "language": "banglish", "text": "bhai apnader kache ki second hand iphone pawa jabe? 45-50 hajar er moddhe. amar nam Sabbir Test",
+      "expected": {"name": "Sabbir Test", "phone": null, "email": null, "requirement": ["iphone"], "budget": [45000, 50000], "urgency": null, "follow_up": [null, null]}},
+    {"id": "k-bl-02", "language": "banglish", "text": "office e cctv lagate hobe 8 ta camera. ektu taratari korben. budhbar sokale technician pathaien. 01700000512",
+      "expected": {"name": null, "phone": "+8801700000512", "email": null, "requirement": ["cctv"], "budget": [null, null], "urgency": "high", "follow_up": ["2026-12-23", null]}},
+    {"id": "k-bl-03", "language": "banglish", "text": "Mitu Test: apu lehenga ta koto porbe?\nMe: 12 hajar apu\nMitu Test: ektu beshi hoye jay, 9 hajar e den\nMitu Test: thikana pore dibo, number 01900000513",
+      "expected": {"name": "Mitu Test", "phone": "+8801900000513", "email": null, "requirement": ["lehenga"], "budget": [null, 9000], "urgency": null, "follow_up": [null, null]}},
+    {"id": "k-bl-04", "language": "banglish", "text": "savar e jomi kinte chai 10 katha, katha proti 12 lakh er beshi na. brihospotibar bikal 4 tay site visit korbo",
+      "expected": {"name": null, "phone": null, "email": null, "requirement": ["jomi", "10 katha"], "budget": [null, null], "urgency": "high", "follow_up": ["2026-12-24", "16:00"]}},
+    {"id": "k-bl-05", "language": "banglish", "text": "ki obostha bhai, kemon achen? onek din por kotha hocche",
+      "expected": {"name": null, "phone": null, "email": null, "requirement": null, "budget": [null, null], "urgency": null, "follow_up": [null, null]}},
+
+    {"id": "k-en-01", "language": "en", "text": "Hello team, we are planning an office picnic for 80 people and need a resort near Gazipur. Our budget is 1.2 lakh. Contact: Laura Test, laura.test@example.com, 01700000521",
+      "expected": {"name": "Laura Test", "phone": "+8801700000521", "email": "laura.test@example.com", "requirement": ["resort"], "budget": [null, 120000], "urgency": null, "follow_up": [null, null]}},
+    {"id": "k-en-02", "language": "en", "text": "How much for printing 1000 flyers? I need them by Thursday.",
+      "expected": {"name": null, "phone": null, "email": null, "requirement": ["flyers"], "budget": [null, null], "urgency": "high", "follow_up": [null, null]}},
+    {"id": "k-en-03", "language": "en", "text": "I saw your ad yesterday. Is the two bedroom flat in Bashundhara still for rent? I can go up to 45,000 per month. Please ring me on 01800000523 after 3 days",
+      "expected": {"name": null, "phone": "+8801800000523", "email": null, "requirement": ["two bedroom flat"], "budget": [null, 45000], "urgency": "high", "follow_up": ["2026-12-23", null]}},
+    {"id": "k-en-04", "language": "en", "text": "Hi I'm George Test. My company wants a mobile app. We have at least 10 lakh set aside. Let us schedule a meeting on 5 January at 11:30 am",
+      "expected": {"name": "George Test", "phone": null, "email": null, "requirement": ["mobile app"], "budget": [1000000, null], "urgency": "normal", "follow_up": ["2027-01-05", "11:30"]}},
+    {"id": "k-en-05", "language": "en", "text": "Wrong number, sorry.",
+      "expected": {"name": null, "phone": null, "email": null, "requirement": null, "budget": [null, null], "urgency": null, "follow_up": [null, null]}}
+  ]
+}

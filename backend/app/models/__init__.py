@@ -2,6 +2,7 @@ from app.core.database import Base
 from app.models.activity import Activity, ActivityDirection, ActivityType
 from app.models.company import Company
 from app.models.contact import Contact, ContactIdentifier, IdentifierKind
+from app.models.conversation_import import ConversationImport, ImportStatus
 from app.models.deal import Deal, DealStageHistory, LostReason, Pipeline, PipelineStage
 from app.models.lead import Lead, LeadSource, LeadStatus
 from app.models.team import Team
@@ -16,7 +17,9 @@ __all__ = [
     "Company",
     "Contact",
     "ContactIdentifier",
+    "ConversationImport",
     "IdentifierKind",
+    "ImportStatus",
     "Deal",
     "DealStageHistory",
     "LostReason",

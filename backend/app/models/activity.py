@@ -104,10 +104,12 @@ class Activity(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, Base):
         ForeignKey("contacts.id", ondelete="CASCADE")
     )
     lead_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("leads.id", ondelete="CASCADE"))
-    # FKs to tasks, and conversation_imports are added by their respective migrations.
+    # The FK to tasks is added by its own migration.
     deal_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("deals.id", ondelete="CASCADE"))
     task_id: Mapped[uuid.UUID | None] = mapped_column()
-    conversation_import_id: Mapped[uuid.UUID | None] = mapped_column()
+    conversation_import_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("conversation_imports.id", ondelete="SET NULL")
+    )
 
     # Column is named `metadata` in Postgres; Python attribute avoids SQLAlchemy Base.metadata.
     extra_metadata: Mapped[dict[str, Any]] = mapped_column(

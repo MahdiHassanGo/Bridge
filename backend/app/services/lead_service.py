@@ -15,6 +15,7 @@ from app.models.user import User, UserRole
 from app.schemas.lead import LeadAssign, LeadCreate, LeadUpdate
 from app.services.contact_service import build_contact, escape_like
 from app.services.pagination import decode_cursor, encode_cursor
+from app.services.pipeline_service import ensure_deal_for_lead, sync_deal_from_lead
 
 LEAD_LOAD = (
     joinedload(Lead.contact),
@@ -105,6 +106,8 @@ async def create_lead(db: AsyncSession, user: User, payload: LeadCreate) -> Lead
         created_by=user.id,
     )
     db.add(lead)
+    await db.flush()
+    await ensure_deal_for_lead(db, lead, created_by=user.id)
     await db.commit()
     return await get_lead(db, user, lead.id)
 
@@ -200,7 +203,10 @@ async def update_lead(
         lead.status = payload.status.value
         if payload.status == LeadStatus.CONVERTED and lead.converted_at is None:
             lead.converted_at = utcnow()
+        elif payload.status != LeadStatus.CONVERTED and lead.converted_at is not None:
+            lead.converted_at = None
 
+    await sync_deal_from_lead(db, lead, changed_by=user.id)
     await _commit_versioned(db)
     return await get_lead(db, user, lead_id)
 
@@ -223,6 +229,7 @@ async def assign_lead(
         contact.owner_id = new_owner.id
         contact.team_id = new_owner.team_id
 
+    await sync_deal_from_lead(db, lead, changed_by=user.id)
     await _commit_versioned(db)
     return await get_lead(db, user, lead_id)
 
@@ -230,4 +237,5 @@ async def assign_lead(
 async def delete_lead(db: AsyncSession, user: User, lead_id: uuid.UUID) -> None:
     lead = await get_lead(db, user, lead_id)
     lead.soft_delete()
+    await sync_deal_from_lead(db, lead, changed_by=user.id)
     await _commit_versioned(db)

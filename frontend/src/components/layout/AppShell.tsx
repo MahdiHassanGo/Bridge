@@ -4,7 +4,7 @@ import { Topbar } from "@/components/layout/Topbar";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen bg-canvas text-ink">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar />

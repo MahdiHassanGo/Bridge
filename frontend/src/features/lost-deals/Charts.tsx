@@ -130,7 +130,7 @@ function Trend({ data, drill }: { data: Dashboard; drill: Drill }) {
           >
             <CartesianGrid
               vertical={false}
-              stroke="#e2e8f0"
+              stroke="var(--bridge-line)"
               strokeDasharray="4 4"
             />
             <XAxis
@@ -153,7 +153,7 @@ function Trend({ data, drill }: { data: Dashboard; drill: Drill }) {
               dataKey="value"
               name={metric}
               type="linear"
-              stroke="#1d4ed8"
+              stroke="var(--bridge-primary)"
               strokeWidth={2.5}
               dot={{ r: 2 }}
               isAnimationActive={false}

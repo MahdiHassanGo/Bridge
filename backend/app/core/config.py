@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import field_validator
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,6 +28,10 @@ class Settings(BaseSettings):
 
     # Reverse proxies in front of the API that append to X-Forwarded-For. 0 ignores that header.
     TRUSTED_PROXY_HOPS: int = 0
+
+    # Chat-to-Lead: empty means Gemini is off and the built-in rules read every chat.
+    GEMINI_API_KEY: SecretStr = SecretStr("")
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

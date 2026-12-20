@@ -130,8 +130,10 @@ class Lead(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, VersionMixin, B
     # Feature 6 (Follow-Up Engine) reads this for inactive-lead scans.
     last_activity_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     converted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    # Feature 13 (Chat-to-Lead): the FK is added by the conversation_imports migration.
-    conversation_import_id: Mapped[uuid.UUID | None] = mapped_column()
+    # Feature 13 (Chat-to-Lead): the chat this lead was made from.
+    conversation_import_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("conversation_imports.id", ondelete="SET NULL")
+    )
     created_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )

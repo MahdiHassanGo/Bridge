@@ -1,0 +1,38 @@
+{
+  "description": "15 invented conversations kept apart from accuracy_set.json. The extractor is not tuned on them. null means the field must stay empty.",
+  "reference": "2026-12-20T10:00:00+06:00",
+  "cases": [
+    {"id": "h-bn-01", "language": "bn", "text": "ভাইয়া গুলশানে ২০০০ স্কয়ার ফিটের অফিস স্পেস ভাড়া নিতে চাচ্ছি। মাসে এক লাখ টাকা পর্যন্ত দিতে পারবো। বুধবার দুপুর ২টায় দেখা করতে চাই। যোগাযোগ ০১৭০০০০০৪০১, আমি জামাল টেস্ট",
+      "expected": {"name": "জামাল টেস্ট", "phone": "+8801700000401", "email": null, "requirement": ["অফিস স্পেস"], "budget": [null, 100000], "urgency": "high", "follow_up": ["2026-12-23", "14:00"]}},
+    {"id": "h-bn-02", "language": "bn", "text": "বাচ্চার জন্য সাইকেল কিনবো। ১০-১২ হাজার টাকার মধ্যে কিছু আছে?",
+      "expected": {"name": null, "phone": null, "email": null, "requirement": ["সাইকেল"], "budget": [10000, 12000], "urgency": null, "follow_up": [null, null]}},
+    {"id": "h-bn-03", "language": "bn", "text": "রুমা টেস্ট: বাসার রং করাতে কেমন খরচ পড়বে?\nআমি: আমাদের অফিসের নাম্বার ০১৯০০০০০৪৯৯, কল দিতে পারেন\nরুমা টেস্ট: আপনি আমাকে কাল বিকাল ৫টায় ফোন করেন ০১৬০০০০০৪০৩",
+      "expected": {"name": "রুমা টেস্ট", "phone": "+8801600000403", "email": null, "requirement": ["বাসার রং"], "budget": [null, null], "urgency": "high", "follow_up": ["2026-12-21", "17:00"]}},
+    {"id": "h-bn-04", "language": "bn", "text": "খুব তাড়াতাড়ি একটা ফ্রিজ দরকার, আগেরটা নষ্ট হয়ে গেছে। ৪০ হাজারের বেশি দিতে পারবো না।",
+      "expected": {"name": null, "phone": null, "email": null, "requirement": ["ফ্রিজ"], "budget": [null, 40000], "urgency": "high", "follow_up": [null, null]}},
+    {"id": "h-bn-05", "language": "bn", "text": "আপনাদের শোরুম কোথায়? ২৭ তারিখে আসতে পারি। সোফা সেট দেখবো।",
+      "expected": {"name": null, "phone": null, "email": null, "requirement": ["সোফা সেট"], "budget": [null, null], "urgency": "high", "follow_up": ["2026-12-27", null]}},
+
+    {"id": "h-bl-01", "language": "banglish", "text": "assalamualaikum, ami Rakib Test. banani te 2 room er ekta basha vara nite chai. 25-30 hajar er moddhe hole bhalo. contact 01800000411",
+      "expected": {"name": "Rakib Test", "phone": "+8801800000411", "email": null, "requirement": ["2 room", "basha"], "budget": [25000, 30000], "urgency": null, "follow_up": [null, null]}},
+    {"id": "h-bl-02", "language": "banglish", "text": "vaia apnader travel package gula niye jante chachilam. cox bazar 3 din 4 jon. shonibar dupure phone diben 01900000412",
+      "expected": {"name": null, "phone": "+8801900000412", "email": null, "requirement": ["travel package"], "budget": [null, null], "urgency": "high", "follow_up": ["2026-12-26", null]}},
+    {"id": "h-bl-03", "language": "banglish", "text": "Customer: ac lagate chacchi 1.5 ton\nMe: ji sir, 55 hajar theke shuru\nCustomer: eto beshi? ami 45 er beshi dite parbo na\nCustomer: porshu lok pathan, 01700000413",
+      "expected": {"name": null, "phone": "+8801700000413", "email": null, "requirement": ["ac", "1.5 ton"], "budget": [null, 45000], "urgency": "high", "follow_up": ["2026-12-22", null]}},
+    {"id": "h-bl-04", "language": "banglish", "text": "invoice ta mail kore diyen hasan.test@example.com e. 100 pis t-shirt er order confirm. eid er age lagbe",
+      "expected": {"name": null, "phone": null, "email": "hasan.test@example.com", "requirement": ["t-shirt"], "budget": [null, null], "urgency": null, "follow_up": [null, null]}},
+    {"id": "h-bl-05", "language": "banglish", "text": "bhai bike ta ki ekhono ache? 1 lakh 80 diye hobe? ajke sondhay dekhte aste pari",
+      "expected": {"name": null, "phone": null, "email": null, "requirement": ["bike"], "budget": [null, 180000], "urgency": "high", "follow_up": ["2026-12-20", null]}},
+
+    {"id": "h-en-01", "language": "en", "text": "Good morning. Could you quote for interior design of a 1500 sq ft flat? We can spend up to 8 lakh. Reach me at peter.test@example.com or 01700000421. Regards, Peter Test",
+      "expected": {"name": "Peter Test", "phone": "+8801700000421", "email": "peter.test@example.com", "requirement": ["interior design"], "budget": [null, 800000], "urgency": null, "follow_up": [null, null]}},
+    {"id": "h-en-02", "language": "en", "text": "Hey do you have the iPhone 15 in stock? I'd like to pick it up today evening",
+      "expected": {"name": null, "phone": null, "email": null, "requirement": ["iPhone 15"], "budget": [null, null], "urgency": "high", "follow_up": ["2026-12-20", null]}},
+    {"id": "h-en-03", "language": "en", "text": "Alice Test: I'd like to book a hall for 200 guests\nMe: Sure, the rent is 1 lakh\nAlice Test: That's above my budget, I have 80 thousand\nAlice Test: Can we talk on Wednesday at 3 pm? +8801700000423",
+      "expected": {"name": "Alice Test", "phone": "+8801700000423", "email": null, "requirement": ["hall"], "budget": [null, 80000], "urgency": "high", "follow_up": ["2026-12-23", "15:00"]}},
+    {"id": "h-en-04", "language": "en", "text": "Not urgent, but I want to renew my car insurance next month. Name Kevin Test, phone 01500000424.",
+      "expected": {"name": "Kevin Test", "phone": "+8801500000424", "email": null, "requirement": ["car insurance"], "budget": [null, null], "urgency": "low", "follow_up": [null, null]}},
+    {"id": "h-en-05", "language": "en", "text": "Please stop sending me messages.",
+      "expected": {"name": null, "phone": null, "email": null, "requirement": null, "budget": [null, null], "urgency": null, "follow_up": [null, null]}}
+  ]
+}

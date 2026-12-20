@@ -1,4 +1,8 @@
+import os
 from collections.abc import AsyncGenerator
+
+# A key in a developer's .env must never make the tests call Gemini.
+os.environ["GEMINI_API_KEY"] = ""
 
 import pytest
 from httpx import ASGITransport, AsyncClient

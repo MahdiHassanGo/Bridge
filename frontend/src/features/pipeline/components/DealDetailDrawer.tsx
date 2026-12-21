@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { StorySoFar } from "@/features/summarizer/StorySoFar";
 import { apiFetch } from "@/lib/api";
 import { useAuthStore } from "@/stores/auth-store";
 import type {
@@ -343,6 +344,8 @@ export function DealDetailDrawer({
               </ol>
             )}
           </div>
+
+          <StorySoFar key={deal.id} parent="deals" id={deal.id} />
 
           {deal.lead_id ? (
             <div className="flex flex-wrap gap-4 border-t border-slate-100 pt-4 text-xs font-medium text-blue-700">

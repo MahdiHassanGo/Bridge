@@ -156,7 +156,7 @@ export function AnalyticsDashboard() {
               onChange={(event) =>
                 setPeriod(event.target.value as AnalyticsPeriod)
               }
-              className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
+              className="h-9 rounded-lg border border-field bg-white px-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
             >
               {PERIODS.map((item) => (
                 <option key={item.value} value={item.value}>
@@ -172,7 +172,7 @@ export function AnalyticsDashboard() {
               aria-label="Lead source"
               value={sourceId}
               onChange={(event) => setSourceId(event.target.value)}
-              className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
+              className="h-9 rounded-lg border border-field bg-white px-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
             >
               <option value="">All sources</option>
               {(sourcesQuery.data ?? []).map((source) => (

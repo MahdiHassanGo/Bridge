@@ -175,7 +175,7 @@ export function DemoRequestForm() {
 }
 
 function borderFor(error?: string): string {
-  return error ? "border-red-600" : "border-slate-400";
+  return error ? "border-red-600" : "border-field";
 }
 
 interface FieldProps {

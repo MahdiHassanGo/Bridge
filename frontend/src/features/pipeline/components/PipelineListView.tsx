@@ -140,7 +140,7 @@ export function PipelineListView({
                   <tr
                     key={deal.id}
                     onClick={() => onOpenDeal(deal)}
-                    className="cursor-pointer transition-colors hover:bg-blue-50/40"
+                    className="cursor-pointer transition-colors hover:bg-slate-100"
                   >
                     <td className="px-4 py-3">
                       <p className="font-semibold text-slate-900">{deal.title}</p>

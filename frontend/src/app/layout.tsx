@@ -18,6 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Bridge CRM",
   description: "Business CRM & Sales Pipeline Management Platform",
+  icons: { icon: "/landing/icon.svg" },
 };
 
 export default function RootLayout({

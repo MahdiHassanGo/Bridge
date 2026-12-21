@@ -25,7 +25,7 @@ export function Input({
       <input
         id={inputId}
         className={`h-10 w-full rounded-lg border bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700 ${
-          error ? "border-red-500" : "border-slate-300"
+          error ? "border-red-500" : "border-field"
         } ${className}`}
         {...props}
       />

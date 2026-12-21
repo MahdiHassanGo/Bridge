@@ -121,7 +121,7 @@ export function LossReasonModal({
               required
               value={reasonId}
               onChange={(e) => setReasonId(e.target.value)}
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="mt-1 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
             >
               <option value="">Select a reason</option>
               {activeReasons.map((reason) => (
@@ -150,7 +150,7 @@ export function LossReasonModal({
                   ? "Optional if buyer withheld name"
                   : "Optional"
               }
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="mt-1 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
             />
           </label>
 
@@ -162,7 +162,7 @@ export function LossReasonModal({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Context for why this deal was lost..."
-              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="mt-1 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
             />
           </label>
 

@@ -16,6 +16,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import { useUiStore } from "@/stores/ui-store";
 
 const NAV_ITEMS = [
@@ -53,15 +54,7 @@ export function Sidebar() {
         }`}
       >
         <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4">
-          <Link
-            href="/overview"
-            className="flex items-center gap-2.5 text-sm font-semibold tracking-tight text-slate-900"
-          >
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-700 text-xs font-semibold text-white">
-              B
-            </span>
-            <span>Bridge CRM</span>
-          </Link>
+          <Logo onClick={() => setSidebarOpen(false)} />
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
@@ -73,9 +66,6 @@ export function Sidebar() {
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Primary">
-          <p className="mb-2 px-2.5 text-xs font-medium text-slate-500">
-            Workspace
-          </p>
           <ul className="flex flex-col gap-0.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -91,7 +81,7 @@ export function Sidebar() {
                     className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors ${
                       isActive
                         ? "bg-slate-100 font-medium text-slate-900"
-                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                     }`}
                   >
                     <Icon

@@ -13,7 +13,7 @@ _LANGUAGES: tuple[AnswerLanguage, ...] = ("en", "bn", "banglish")
 TEXT: dict[str, tuple[str, str, str]] = {
     # Headlines
     "leads": ("{n} leads found.", "{n}টি লিড পাওয়া গেছে।", "{n} ta lead paowa geche."),
-    "lead_one": ("1 lead found.", "১টি লিড পাওয়া গেছে।", "1 ta lead paowa geche."),
+    "lead_one": ("1 lead found.", "1টি লিড পাওয়া গেছে।", "1 ta lead paowa geche."),
     "no_leads": (
         "No leads match this question.",
         "এই প্রশ্নের সাথে মেলে এমন কোনো লিড নেই।",
@@ -26,7 +26,7 @@ TEXT: dict[str, tuple[str, str, str]] = {
     ),
     "contact_one": (
         "1 customer found.",
-        "১ জন কাস্টমার পাওয়া গেছে।",
+        "1 জন কাস্টমার পাওয়া গেছে।",
         "1 jon customer paowa geche.",
     ),
     "no_contacts": (
@@ -35,7 +35,7 @@ TEXT: dict[str, tuple[str, str, str]] = {
         "Ei question er sathe mele emon kono customer nei.",
     ),
     "deals": ("{n} deals found.", "{n}টি ডিল পাওয়া গেছে।", "{n} ta deal paowa geche."),
-    "deal_one": ("1 deal found.", "১টি ডিল পাওয়া গেছে।", "1 ta deal paowa geche."),
+    "deal_one": ("1 deal found.", "1টি ডিল পাওয়া গেছে।", "1 ta deal paowa geche."),
     "no_deals": (
         "No deals match this question.",
         "এই প্রশ্নের সাথে মেলে এমন কোনো ডিল নেই।",
@@ -48,7 +48,7 @@ TEXT: dict[str, tuple[str, str, str]] = {
     ),
     "activity_one": (
         "1 activity found.",
-        "১টি কার্যক্রম পাওয়া গেছে।",
+        "1টি কার্যক্রম পাওয়া গেছে।",
         "1 ta activity paowa geche.",
     ),
     "no_activities": (
@@ -88,11 +88,6 @@ TEXT: dict[str, tuple[str, str, str]] = {
         "{n} জন কাস্টমার মিলেছে। কার কথা বলছেন?",
         "{n} jon customer mileche. Kar kotha bolchen?",
     ),
-    "pick_one": (
-        "Write its position in the list, for example 2 or “the second one”.",
-        "তালিকায় তার নম্বরটি লিখুন, যেমন 2 বা “দ্বিতীয়টা”।",
-        "List e tar number ta likhun, jemon 2 ba “ditiyo ta”.",
-    ),
     "who": (
         "Which customer or lead do you mean? Please write the name.",
         "কোন কাস্টমার বা লিডের কথা বলছেন? নামটি লিখুন।",
@@ -100,7 +95,7 @@ TEXT: dict[str, tuple[str, str, str]] = {
     ),
     "bad_amount": (
         "I could not read the amount “{name}”. Try it like “50 lakh” or “500000”.",
-        "“{name}” পরিমাণটি বুঝতে পারিনি। “৫০ লাখ” বা “500000” এভাবে লিখুন।",
+        "“{name}” পরিমাণটি বুঝতে পারিনি। “50 লাখ” বা “500000” এভাবে লিখুন।",
         "“{name}” amount ta bujhte parini. “50 lakh” ba “500000” evabe likhun.",
     ),
     "not_covered": (
@@ -162,7 +157,7 @@ TEXT: dict[str, tuple[str, str, str]] = {
     ),
     "insight_waiting": (
         "{n} active leads have had no contact for 7 days or more",
-        "{n}টি চলমান লিডের সাথে ৭ দিন বা বেশি যোগাযোগ হয়নি",
+        "{n}টি চলমান লিডের সাথে 7 দিন বা বেশি যোগাযোগ হয়নি",
         "{n} ta cholman lead er sathe 7 din ba beshi jogajog hoyni",
     ),
     "insight_reason": (
@@ -187,7 +182,7 @@ TEXT: dict[str, tuple[str, str, str]] = {
         "Team, jeta deal er taka ar tarpor converted lead onujayi sajano:",
     ),
     "n_leads": ("{n} leads", "{n}টি লিড", "{n} ta lead"),
-    "n_leads_one": ("1 lead", "১টি লিড", "1 ta lead"),
+    "n_leads_one": ("1 lead", "1টি লিড", "1 ta lead"),
     "row": (
         "{name}: {n}, {a} converted ({v})",
         "{name}: {n}, {a}টি কনভার্ট ({v})",
@@ -217,7 +212,7 @@ TEXT: dict[str, tuple[str, str, str]] = {
     "follow_ups": (
         "Follow-up tasks and reminders are not available in Bridge yet. "
         "You can ask which leads had no contact for 7 days.",
-        "ফলো-আপ টাস্ক ও রিমাইন্ডার এখনো Bridge-এ নেই। কোন লিডের সাথে ৭ দিন যোগাযোগ হয়নি তা জানতে চাইতে পারেন।",
+        "ফলো-আপ টাস্ক ও রিমাইন্ডার এখনো Bridge-এ নেই। কোন লিডের সাথে 7 দিন যোগাযোগ হয়নি তা জানতে চাইতে পারেন।",
         "Follow-up task ar reminder ekhono Bridge e nei. "
         "Kon lead er sathe 7 din jogajog hoyni ta jante chaite paren.",
     ),
@@ -229,7 +224,7 @@ TEXT: dict[str, tuple[str, str, str]] = {
     "todays_plan": (
         "Today's Plan is not available in Bridge yet. "
         "You can ask which leads had no contact for 7 days.",
-        "Today's Plan এখনো Bridge-এ নেই। কোন লিডের সাথে ৭ দিন যোগাযোগ হয়নি তা জানতে চাইতে পারেন।",
+        "Today's Plan এখনো Bridge-এ নেই। কোন লিডের সাথে 7 দিন যোগাযোগ হয়নি তা জানতে চাইতে পারেন।",
         "Today's Plan ekhono Bridge e nei. "
         "Kon lead er sathe 7 din jogajog hoyni ta jante chaite paren.",
     ),
@@ -246,13 +241,18 @@ TEXT: dict[str, tuple[str, str, str]] = {
         "Ami shudhu tottho khuje dite pari. Kichu add, change, send ba delete korte pari na. "
         "Lead er nijer page theke korun.",
     ),
+    "thanks": (
+        "You are welcome. Ask me anything else about your CRM.",
+        "আপনাকে স্বাগতম। সিআরএম নিয়ে আর কিছু জানতে চাইলে জিজ্ঞেস করুন।",
+        "Apnake shagotom. CRM niye ar kichu jante chaile jiggesh korun.",
+    ),
     "help": (
         "I answer questions about your leads, customers, deals, activities and sales results. "
         "For example:\n- How many new leads came this month?\n- What is Rahim's phone number?\n"
         "- Which leads had no contact for 7 days?\n- Why are we losing deals?",
         "আমি আপনার লিড, কাস্টমার, ডিল, কার্যক্রম ও সেলসের ফলাফল নিয়ে প্রশ্নের উত্তর দিই। যেমন:\n"
         "- এই মাসে কয়টা নতুন লিড এসেছে?\n- রহিমের ফোন নম্বর কত?\n"
-        "- কোন লিডের সাথে ৭ দিন যোগাযোগ হয়নি?\n- আমরা ডিল হারাচ্ছি কেন?",
+        "- কোন লিডের সাথে 7 দিন যোগাযোগ হয়নি?\n- আমরা ডিল হারাচ্ছি কেন?",
         "Ami apnar lead, customer, deal, activity ar sales result niye question er answer dei. "
         "Jemon:\n- Ei mashe koyta notun lead eseche?\n- Rahim er phone number koto?\n"
         "- Kon lead er sathe 7 din jogajog hoyni?\n- Amra deal harachchi keno?",

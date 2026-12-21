@@ -133,7 +133,7 @@ beforeEach(() => {
 describe("asking", () => {
   it("refuses an empty question without calling the server", async () => {
     const { calls, user } = setup();
-    await screen.findByText(/Nothing is sent to an outside service/);
+    await screen.findByRole("list", { name: "Example questions" });
     await user.click(screen.getByRole("button", { name: "Ask" }));
     expect(screen.getByText("Type a question first.")).toBeInTheDocument();
     expect(screen.getByLabelText("Your question")).toHaveFocus();
@@ -195,20 +195,41 @@ describe("asking", () => {
     ).toBeInTheDocument();
   });
 
-  it("gives the question back when the server refuses", async () => {
-    const { user } = setup((call) =>
-      call.url === "/messages"
+  it("keeps a refused question in the chat, to send again or to change", async () => {
+    let refuse = true;
+    const { calls, user } = setup((call) =>
+      call.url === "/messages" && refuse
         ? json({ detail: "Too many requests." }, 429)
         : undefined,
     );
-    await user.type(
-      screen.getByLabelText("Your question"),
-      "amar lead?{Enter}",
-    );
+    const input = screen.getByLabelText("Your question");
+    await user.type(input, "amar lead?{Enter}");
+
+    const log = await screen.findByRole("log", { name: "Conversation" });
     expect(
-      await screen.findByText(/asked many questions in a short time/),
+      await within(log).findByText(/Not sent\. You asked many questions/),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("Your question")).toHaveValue("amar lead?");
+    expect(within(log).getByText("amar lead?")).toBeInTheDocument();
+    expect(input).toHaveValue("");
+
+    await user.click(within(log).getByRole("button", { name: "Edit question" }));
+    expect(input).toHaveValue("amar lead?");
+    expect(input).toHaveFocus();
+    expect(screen.queryByText(/Not sent\./)).toBeNull();
+
+    await user.type(input, "{Enter}");
+    await screen.findByText(/Not sent\./);
+    refuse = false;
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() =>
+      expect(nav.replace).toHaveBeenCalledWith("/assistant?chat=s1"),
+    );
+    expect(screen.queryByText(/Not sent\./)).toBeNull();
+    expect(
+      calls
+        .filter((call) => call.url === "/messages")
+        .map((call) => call.body?.question),
+    ).toEqual(["amar lead?", "amar lead?", "amar lead?"]);
   });
 
   it("adds a follow-up to the open chat", async () => {
@@ -280,10 +301,76 @@ describe("answers", () => {
         .getAllByRole("listitem")
         .map((item) => item.textContent?.slice(0, 1)),
     ).toEqual(["1", "2"]);
-    expect(within(log).getByText(/understood by Gemini/)).toBeInTheDocument();
+    // Which engine read the question is the server's business, not the reader's.
+    expect(within(log).queryByText(/understood by/)).toBeNull();
   });
 
-  it("says when the rules stood in for Gemini", async () => {
+  it("shows a record's status, stage and amount in columns", async () => {
+    setup(
+      (call) =>
+        call.url === "/sessions/s1"
+          ? json({
+              ...SESSION,
+              messages: [
+                QUESTION,
+                {
+                  ...ANSWER,
+                  records: [
+                    {
+                      ...ANSWER.records[0],
+                      detail: "Rahim Uddin · Qualified · BDT 80,00,000",
+                      customer: "Rahim Uddin",
+                      owner: null,
+                      status: "qualified",
+                      stage: null,
+                      amount: "BDT 80,00,000",
+                    },
+                    {
+                      ...ANSWER.records[1],
+                      detail: "Karim Mia · Proposal Sent · BDT 5,00,000 · Sohel Rana",
+                      customer: "Karim Mia",
+                      owner: "Sohel Rana",
+                      status: null,
+                      stage: "Proposal Sent",
+                      amount: "BDT 5,00,000",
+                    },
+                  ],
+                },
+              ],
+            })
+          : undefined,
+      { search: "chat=s1" },
+    );
+    const log = await screen.findByRole("log", { name: "Conversation" });
+    const rows = within(within(log).getAllByRole("list")[1]).getAllByRole(
+      "listitem",
+    );
+    // The lead: its status as the badge the Leads page uses, its budget apart.
+    expect(within(rows[0]).getByText("Qualified")).toHaveClass(
+      "bg-emerald-50",
+    );
+    expect(within(rows[0]).getByText("BDT 80,00,000")).toBeInTheDocument();
+    expect(within(rows[0]).getByText("Lead · Rahim Uddin")).toBeInTheDocument();
+    // The deal: its stage, its amount, and who owns it.
+    expect(within(rows[1]).getByText("Proposal Sent")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("BDT 5,00,000")).toBeInTheDocument();
+    expect(
+      within(rows[1]).getByText("Deal · Karim Mia · Sohel Rana"),
+    ).toBeInTheDocument();
+    // The one line that held all of it is not shown a second time.
+    expect(within(log).queryByText(/Rahim Uddin · Qualified/)).toBeNull();
+  });
+
+  it("keeps the one-line detail for an answer saved before the columns", async () => {
+    setup(undefined, { search: "chat=s1" });
+    const log = await screen.findByRole("log", { name: "Conversation" });
+    expect(
+      within(log).getByText("Rahim Uddin · Qualified"),
+    ).toBeInTheDocument();
+    expect(within(log).getByText("Lost")).toBeInTheDocument();
+  });
+
+  it("answers the same way when the rules stood in for Gemini", async () => {
     setup(
       (call) =>
         call.url === "/sessions/s1"
@@ -297,14 +384,9 @@ describe("answers", () => {
           : undefined,
       { search: "chat=s1", engine: "gemini" },
     );
-    expect(
-      await screen.findByText(
-        /understood by built-in rules, because Gemini reached its limit/,
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/sent to Google Gemini to understand it/),
-    ).toBeInTheDocument();
+    const log = await screen.findByRole("log", { name: "Conversation" });
+    expect(within(log).getByText("5 leads found.")).toBeInTheDocument();
+    expect(within(log).queryByText(/Gemini|rules/)).toBeNull();
   });
 
   it("explains a chat that cannot be opened", async () => {
@@ -411,28 +493,165 @@ describe("next steps", () => {
     ).toBeNull();
   });
 
-  it("folds the long Gemini note on a phone and opens it on request", async () => {
-    const { user } = setup(undefined, { engine: "gemini" });
-    const more = await screen.findByRole("button", { name: "More" });
-    const full = screen.getByText(/sent to Google Gemini to understand it/);
-    expect(more).toHaveAttribute("aria-expanded", "false");
-    expect(full).toHaveClass("hidden", "sm:block");
-    await user.click(more);
-    expect(screen.getByRole("button", { name: "Less" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
+  it("says in one line that Google Gemini processes the questions", async () => {
+    setup(undefined, { engine: "gemini" });
+    const note = await screen.findByText(
+      "Questions are processed by Google Gemini.",
     );
-    expect(full).not.toHaveClass("hidden");
+    expect(screen.getByLabelText("Your question")).toHaveAttribute(
+      "aria-describedby",
+      expect.stringContaining(note.id),
+    );
+    expect(screen.queryByRole("button", { name: "More" })).toBeNull();
   });
 
-  it("never folds the short note of the built-in rules", async () => {
+  it("shows no note when nothing leaves the Bridge server", async () => {
     setup();
-    await screen.findByText(/Nothing is sent to an outside service/);
-    expect(screen.queryByRole("button", { name: "More" })).toBeNull();
+    await screen.findByRole("list", { name: "Example questions" });
+    expect(screen.queryByText(/Gemini/)).toBeNull();
+  });
+
+  it("keeps the page free of instructions and disclaimers", async () => {
+    setup();
+    await screen.findByRole("list", { name: "Example questions" });
+    for (const text of [
+      /Enter to send/,
+      /Only you can see/,
+      /Never changes/,
+      /real customer details/,
+      /free plan/,
+    ])
+      expect(screen.queryByText(text)).toBeNull();
+  });
+});
+
+describe("working in a chat", () => {
+  it("asks the same question again from the answer", async () => {
+    const { calls, user } = setup(undefined, { search: "chat=s1" });
+    const log = await screen.findByRole("log", { name: "Conversation" });
+    await user.click(
+      within(log).getByRole("button", { name: "Ask this question again" }),
+    );
+    await waitFor(() =>
+      expect(calls.find((call) => call.url === "/messages")?.body).toEqual({
+        question: QUESTION.content,
+        session_id: "s1",
+      }),
+    );
+  });
+
+  it("copies the answer with the records and filters it used", async () => {
+    const { user } = setup(undefined, { search: "chat=s1" });
+    const writeText = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockResolvedValue();
+    await user.click(await screen.findByRole("button", { name: "Copy answer" }));
+    expect(writeText).toHaveBeenCalledWith(
+      [
+        ANSWER.content,
+        "Records used:\n1. 3 bed flat in Dhanmondi (Rahim Uddin · Qualified)\n2. Warehouse racks deal (Lost)",
+        "Based on: Owner: you, Created: All time",
+      ].join("\n\n"),
+    );
+    expect(
+      screen.getByRole("button", { name: "Answer copied" }),
+    ).toBeInTheDocument();
+  });
+
+  it("puts a line with the day over the messages of each day", async () => {
+    setup(
+      (call) =>
+        call.url === "/sessions/s1"
+          ? json({
+              ...SESSION,
+              // Fixed days in the past, so the lines never read "Today" or "Yesterday".
+              messages: [
+                { ...QUESTION, created_at: "2026-11-10T06:00:00Z" },
+                { ...ANSWER, created_at: "2026-11-10T06:00:01Z" },
+                { ...QUESTION, id: "m3", created_at: "2026-11-11T06:00:00Z" },
+                { ...ANSWER, id: "m4", created_at: "2026-11-11T06:00:01Z" },
+              ],
+            })
+          : undefined,
+      { search: "chat=s1" },
+    );
+    const log = await screen.findByRole("log", { name: "Conversation" });
+    const year = (await within(log).findAllByText(/2026$/)).map(
+      (line) => line.textContent,
+    );
+    expect(year).toHaveLength(2);
+    expect(year[0]).toContain("10");
+    expect(year[1]).toContain("11");
+    // One name for the assistant, in the header and on every answer.
+    expect(within(log).getAllByText("CRM Assistant")).toHaveLength(2);
+    expect(screen.queryByText("Bridge Assistant")).toBeNull();
+  });
+
+  it("jumps to the question box with the slash key, but not while typing elsewhere", async () => {
+    const { user } = setup(
+      (call) => (call.url === "/sessions" ? json([SESSION]) : undefined),
+      { search: "chat=s1" },
+    );
+    const input = screen.getByLabelText("Your question");
+    const search = await screen.findByLabelText("Search chats");
+    expect(input).not.toHaveFocus();
+
+    await user.click(search);
+    await user.keyboard("a/b");
+    expect(search).toHaveValue("a/b");
+
+    await user.click(await screen.findByText("5 leads found."));
+    await user.keyboard("/");
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue("");
+  });
+
+  it("starts in the question box when a mouse is in use", async () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((query: string) => ({ matches: query === "(pointer: fine)" })),
+    );
+    setup();
+    expect(screen.getByLabelText("Your question")).toHaveFocus();
+    vi.unstubAllGlobals();
   });
 });
 
 describe("chat list", () => {
+  it("finds a chat by words in its title", async () => {
+    const now = new Date().toISOString();
+    const { user } = setup((call) =>
+      call.url === "/sessions"
+        ? json([
+            { id: "a", title: "Which leads need a call?", updated_at: now },
+            { id: "b", title: "Lost deals this month", updated_at: now },
+          ])
+        : undefined,
+    );
+    const list = await screen.findByRole("navigation", {
+      name: "Recent chats",
+    });
+    const search = await screen.findByLabelText("Search chats");
+    await user.type(search, "LOST");
+    expect(
+      within(list)
+        .getAllByRole("button", { name: /^(?!Delete)/ })
+        .map((button) => button.textContent),
+    ).toEqual([expect.stringContaining("Lost deals this month")]);
+
+    await user.clear(search);
+    await user.type(search, "quotation");
+    expect(
+      within(list).getByText("No chat title has “quotation”."),
+    ).toBeInTheDocument();
+  });
+
+  it("shows no search box before the first chat", async () => {
+    setup();
+    await screen.findByText("Your questions will be listed here.");
+    expect(screen.queryByLabelText("Search chats")).toBeNull();
+  });
+
   it("groups chats by day and greets the user by first name", async () => {
     const day = 24 * 60 * 60 * 1000;
     const at = (daysAgo: number) =>

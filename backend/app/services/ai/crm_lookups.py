@@ -86,6 +86,13 @@ def period_range(step: Step, today: date) -> tuple[date, date] | None:
             return today.replace(month=1, day=1), today
         case "last_days":
             return today - timedelta(days=(step.period_days or 30) - 1), today
+        case "range":
+            try:
+                start = date.fromisoformat(step.date_from or "")
+                end = date.fromisoformat(step.date_to or "")
+            except ValueError:
+                return None
+            return min(start, end), max(start, end)
         case "month":
             month = step.month or today.month
             start = date(today.year - (month > today.month), month, 1)
@@ -131,7 +138,7 @@ class CrmLookups:
                     return await self.lost_deals(step)
                 case "not_available":
                     return Found([self.say(step.feature or "help")])
-                case "change_request" | "help":
+                case "change_request" | "help" | "thanks":
                     return Found([self.say(step.lookup)])
         except NameMissing:
             return Found([self.say("name_missing", name=clean(step.name, 80))], total=0)
@@ -248,14 +255,20 @@ class CrmLookups:
 
     def _lead_record(self, row: Any) -> dict[str, Any]:
         parts = [clean(row.customer), row.status.capitalize(), self._budget(row)]
+        owner = None
         if self.user.role != UserRole.SALES_REP:
-            parts.append(clean(row.owner) or self.say("unassigned"))
+            owner = clean(row.owner) or self.say("unassigned")
+            parts.append(owner)
         return {
             "type": "lead",
             "id": str(row.id),
             "label": clean(row.title),
             "detail": " · ".join(part for part in parts if part),
             "lead_id": str(row.id),
+            "customer": clean(row.customer) or None,
+            "owner": owner,
+            "status": row.status,
+            "amount": self._budget(row) or None,
         }
 
     async def find_leads(self, step: Step) -> Found:
@@ -398,9 +411,8 @@ class CrmLookups:
             if not rows:
                 people = await self.db.scalars(select(Contact).where(Contact.id.in_(contact_ids)))
                 lines += [f"- {clean(person.full_name)}" for person in people]
+            # The page puts a "This one" button on each row, and a typed "2" still picks.
             records = [self._lead_record(row) for row in rows[:MAX_RECORDS]]
-            if records:
-                lines.append(self.say("pick_one"))
             return Found(lines, records, filters, len(contact_ids))
         return await self._one_customer(step, contact_ids[0], rows, filters)
 
@@ -611,14 +623,20 @@ class CrmLookups:
         parts = [clean(row.customer), row.stage, money(row.amount, row.currency)]
         if row.status == "lost":
             parts.append(clean(row.reason))
+        owner = None
         if self.user.role != UserRole.SALES_REP:
-            parts.append(clean(row.owner) or self.say("unassigned"))
+            owner = clean(row.owner) or self.say("unassigned")
+            parts.append(owner)
         return {
             "type": "deal",
             "id": str(row.id),
             "label": clean(row.title),
             "detail": " · ".join(part for part in parts if part),
             "lead_id": str(row.lead_id) if row.lead_id else None,
+            "customer": clean(row.customer) or None,
+            "owner": owner,
+            "stage": row.stage or None,
+            "amount": money(row.amount, row.currency),
         }
 
     def _deal_facts(self, row: Any) -> list[str]:

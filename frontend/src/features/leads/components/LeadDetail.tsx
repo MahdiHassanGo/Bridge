@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/Input";
 import { ApiError } from "@/lib/api";
 import { LeadDeal } from "@/features/lost-deals/DealForms";
 import { ActivityLogForm } from "@/features/communications/components/ActivityLogForm";
+import { StorySoFar } from "@/features/summarizer/StorySoFar";
 import { CommunicationTimeline } from "@/features/communications/components/CommunicationTimeline";
 import {
   useAssignLeadMutation,
@@ -356,6 +357,7 @@ export function LeadDetail({ leadId }: { leadId: string }) {
               </div>
             ) : null}
 
+            <div className="mb-5"><StorySoFar key={lead.id} parent="leads" id={lead.id} /></div>
             <div id="communications" />
             <CommunicationTimeline leadId={lead.id} showParentLinks={false} />
           </Card>

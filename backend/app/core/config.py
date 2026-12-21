@@ -29,9 +29,13 @@ class Settings(BaseSettings):
     # Reverse proxies in front of the API that append to X-Forwarded-For. 0 ignores that header.
     TRUSTED_PROXY_HOPS: int = 0
 
-    # Chat-to-Lead: empty means Gemini is off and the built-in rules read every chat.
+    # Chat-to-Lead & Assistant: empty means Gemini is off and the built-in rules run.
     GEMINI_API_KEY: SecretStr = SecretStr("")
     GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+
+    # Optional OpenRouter fallback when Gemini fails or hits quota.
+    OPENROUTER_API_KEY: SecretStr = SecretStr("")
+    OPENROUTER_MODEL: str = "openrouter/free"
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod

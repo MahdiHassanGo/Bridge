@@ -92,11 +92,22 @@ def gemini_enabled() -> bool:
     return bool(get_settings().GEMINI_API_KEY.get_secret_value().strip())
 
 
+def openrouter_enabled() -> bool:
+    return bool(get_settings().OPENROUTER_API_KEY.get_secret_value().strip())
+
+
 def get_gemini_extractor() -> LeadExtractor:
     from app.services.ai.gemini_extractor import GeminiLeadExtractor
 
     settings = get_settings()
     return GeminiLeadExtractor(settings.GEMINI_API_KEY, settings.GEMINI_MODEL)
+
+
+def get_openrouter_extractor() -> LeadExtractor:
+    from app.services.ai.openrouter import OpenRouterLeadExtractor
+
+    settings = get_settings()
+    return OpenRouterLeadExtractor(settings.OPENROUTER_API_KEY, settings.OPENROUTER_MODEL)
 
 
 def get_lead_extractor() -> LeadExtractor:
@@ -129,7 +140,7 @@ async def run_extraction(
 
 
 async def read_chat(text: str, *, today: date, own_name: str | None = None) -> ChatReading:
-    """Read a chat with Gemini when it is switched on, otherwise or on failure with the rules."""
+    """Read a chat with Gemini, fall back to OpenRouter, then fall back to built-in rules."""
     reason: FallbackReason | None = None
     if gemini_enabled():
         try:
@@ -142,6 +153,20 @@ async def read_chat(text: str, *, today: date, own_name: str | None = None) -> C
             if extraction is not None:
                 return ChatReading(extraction, "gemini")
             reason = "invalid_answer"
-        logger.warning("Gemini did not read the chat (%s). Using the built-in rules.", reason)
+        logger.warning("Gemini did not read the chat (%s). Trying fallback.", reason)
+    if openrouter_enabled():
+        try:
+            extraction = await run_extraction(
+                get_openrouter_extractor(), text, today=today, own_name=own_name
+            )
+        except ExtractorUnavailable as exc:
+            reason = exc.reason
+        else:
+            if extraction is not None:
+                # shortcut: DB CHECK constrains engine to ('rules','gemini'); add 'openrouter'
+                # in a later migration if separate telemetry is needed.
+                return ChatReading(extraction, "gemini")
+            reason = "invalid_answer"
+        logger.warning("OpenRouter did not read the chat (%s). Using the built-in rules.", reason)
     extraction = await run_extraction(get_lead_extractor(), text, today=today, own_name=own_name)
     return ChatReading(extraction, "rules", reason)

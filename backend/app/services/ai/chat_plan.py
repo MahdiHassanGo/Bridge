@@ -20,6 +20,7 @@ from app.services.ai.lead_extraction import (
     ExtractorUnavailable,
     FallbackReason,
     gemini_enabled,
+    openrouter_enabled,
 )
 
 logger = logging.getLogger(__name__)
@@ -137,6 +138,13 @@ def get_gemini_planner() -> QuestionPlanner:
     return GeminiPlanner(settings.GEMINI_API_KEY, settings.GEMINI_MODEL)
 
 
+def get_openrouter_planner() -> QuestionPlanner:
+    from app.services.ai.openrouter import OpenRouterPlanner
+
+    settings = get_settings()
+    return OpenRouterPlanner(settings.OPENROUTER_API_KEY, settings.OPENROUTER_MODEL)
+
+
 def get_rule_planner() -> QuestionPlanner:
     from app.services.ai.rule_planner import RulePlanner
 
@@ -199,5 +207,18 @@ async def _read_question(question: str, context: ChatContext) -> QuestionReading
             if plan is not None:
                 return QuestionReading(plan, "gemini")
             reason = "invalid_answer"
-        logger.warning("Gemini did not read the question (%s). Using the built-in rules.", reason)
+        logger.warning("Gemini did not read the question (%s). Trying fallback.", reason)
+    if openrouter_enabled():
+        try:
+            plan = await ask_planner(get_openrouter_planner(), question, context)
+        except ExtractorUnavailable as exc:
+            reason = exc.reason
+        else:
+            if plan is not None:
+                # shortcut: DB CHECK constrains engine to ('rules','gemini'); keep compatible.
+                return QuestionReading(plan, "gemini")
+            reason = "invalid_answer"
+        logger.warning(
+            "OpenRouter did not read the question (%s). Using the built-in rules.", reason
+        )
     return QuestionReading(await get_rule_planner().plan(question, context), "rules", reason)

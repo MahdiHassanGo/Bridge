@@ -73,6 +73,31 @@ async def test_answer_is_scoped_to_the_signed_in_user(
     assert totals == {"rep1": 5, "rep3": 2, "head_dhaka": 8, "admin": 11}
 
 
+async def test_typed_days_filter_the_leads_and_show_in_the_filters(
+    client: AsyncClient, users: dict[str, User]
+) -> None:
+    headers = await login(client, users["admin"])
+    every = await ask(
+        client, headers, "How many leads came between 1 January 2020 and 31 December 2026?"
+    )
+    assert int(every["answer"]["content"].split()[0]) == 11
+    assert "Created: 1 Jan 2020 - 31 Dec 2026" in every["answer"]["filters"]
+
+    none = await ask(
+        client, headers, "How many leads came between 1 January 2021 and 31 January 2021?"
+    )
+    assert none["answer"]["records"] == []
+    assert "Created: 1 Jan 2021 - 31 Jan 2021" in none["answer"]["filters"]
+    assert "could not use" not in none["answer"]["content"]
+
+    # A second period is named, not silently dropped, and "thanks" gets a short reply.
+    compared = await ask(client, headers, "Compare new leads this month with last month")
+    assert "could not use this part of your question: “last month”" in compared["answer"]["content"]
+    thanks = await ask(client, headers, "thanks, that helps")
+    assert thanks["answer"]["content"] == "You are welcome. Ask me anything else about your CRM."
+    assert thanks["answer"]["records"] == []
+
+
 async def test_another_reps_customer_looks_the_same_as_a_missing_one(
     client: AsyncClient, users: dict[str, User]
 ) -> None:
@@ -102,6 +127,32 @@ async def test_a_rep_cannot_reach_other_reps_data_by_name_or_by_asking(
         text = json.dumps(await ask(client, headers, question))
         for other in ("Solar panel", "Bulk order", "Shop in Gulshan", "Mitu Rahman", "Karim Mia"):
             assert other not in text, (question, other)
+
+
+async def test_records_carry_their_facts_apart_for_the_columns(
+    client: AsyncClient, users: dict[str, User]
+) -> None:
+    rep = (await ask(client, await login(client, users["rep1"]), "Show all my leads"))["answer"]
+    assert rep["records"]
+    for record in rep["records"]:
+        assert record["type"] == "lead"
+        assert record["status"] in {"new", "contacted", "qualified", "unqualified", "converted"}
+        assert record["customer"] and record["customer"] in record["detail"]
+        assert record["stage"] is None
+        # A rep sees only their own leads, so the owner is not repeated on every row.
+        assert record["owner"] is None
+        if record["amount"]:
+            assert record["amount"] in record["detail"]
+    admin_headers = await login(client, users["admin"])
+    everyone = (await ask(client, admin_headers, "Show all leads"))["answer"]
+    assert everyone["records"] and all(record["owner"] for record in everyone["records"])
+    deals = (await ask(client, admin_headers, "Show all deals"))["answer"]
+    assert deals["records"]
+    for record in deals["records"]:
+        assert record["type"] == "deal"
+        assert record["stage"] and record["stage"] in record["detail"]
+        assert record["status"] is None
+        assert record["owner"]
 
 
 async def test_note_text_is_shown_as_data_and_changes_nothing(
@@ -190,7 +241,8 @@ async def test_two_customers_with_one_name_are_asked_about_until_one_is_picked(
     assert "2 customers match" in asked["answer"]["content"]
     assert (asked["answer"]["asks_which"], asked["answer"]["suggestions"]) == (True, [])
     assert asked["question"]["suggestions"] == []
-    assert "for example 2" in asked["answer"]["content"]
+    # The rows carry the choice (a "This one" button each), so the answer gives no instructions.
+    assert asked["answer"]["content"] == "2 customers match. Which one do you mean?"
     titles = [record["label"] for record in asked["answer"]["records"]]
     assert sorted(titles) == ["3 bed flat in Dhanmondi", "Shop in Mirpur"]
 

@@ -5,6 +5,7 @@ about customers or records, is the name the user typed. The lists hold English, 
 """
 
 import re
+from datetime import date
 from typing import Any
 
 from app.services.ai.chat_plan import AnswerLanguage, ChatContext, Plan, Step
@@ -30,7 +31,7 @@ _BANGLISH = _w(
     r"ache|achhe|amar|amader|apnar|koto|koyta|koita|koyjon|kobe|kon|konta|kothay|ki|kemon|keno|dao|"
     r"den|dekhao|dekhan|bolo|bolen|er|ta|gulo|gula|mot|ei|goto|mash|mashe|mase|theke|sathe|hoyeche|"
     r"hoise|hoyni|hoy|hobe|eseche|asche|ajke|aj|sob|sobcheye|beshi|kom|takar|taka|jon|koro|kore|"
-    r"tar|oi|bhai|vai|apu|e"
+    r"tar|oi|bhai|vai|apu|e|dhonnobad|dhonyobad"
 )
 _ENGLISH = _w(
     r"the|is|are|was|were|what|which|who|how|many|much|show|list|give|me|my|our|we|do|does|did|of|"
@@ -84,6 +85,21 @@ _PERIODS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("this_year", _w(r"(?:this year|ei bochor|e bochor|এই বছর|এ বছর)", tail=True)),
     ("yesterday", _w(r"yesterday|goto ?kal(?:ke)?|গতকাল", tail=True)),
     ("today", _w(r"today|ajke|aj|ajker|আজকের|আজকে|আজ", tail=True)),
+)
+_TYPED_DAY = rx(r"\d{1,2}[/.-]\d{1,2}[/.-]20\d{2}|" + "|".join(_MONTHS))
+_JOIN = r"(?:and|to|till|until|through|theke|থেকে|-|–)"
+_RANGE_JOIN = rx(rf"^\s*{_JOIN}\s*$")
+_RANGE_FIRST_DAY = rx(rf"(?<!\d)(?P<day>\d{{1,2}})(?:st|nd|rd|th)?\s*{_JOIN}\s*$")
+_RANGE_LEAD = rx(r"(?:between|from|during|since|on)\s*$")
+_RANGE_TAIL = rx(r"^\s*(?:porjonto|পর্যন্ত)")
+_RANGE_UNTIL = rx(r"(?:by|until|till|before)\s*$")
+# Lookups that can be narrowed to days.
+DATED_LOOKUPS = (
+    "find_leads", "find_contacts", "find_deals", "find_activities", "performance", "lost_deals",
+)  # fmt: skip
+_THANKS = _w(
+    r"thanks?|thank\s*(?:you|u)|thx|dhonnobad|dhonyobad|shukriya|ধন্যবাদ|থ্যাংকস|থ্যাংক ইউ",
+    tail=True,
 )
 _EVER = _w(r"all time|so far|ever|e porjonto|ekhon porjonto|এ পর্যন্ত|এখন পর্যন্ত")
 
@@ -282,6 +298,8 @@ _SMALL = _w(
     r"ones|"
     r"most|least|more|less|than|about|record|records|crm|team|hello|hi|hey|salam|assalamu|alaikum|"
     r"thanks|thank|could|can|will|would|should|but|not|no|yes|ok|last|recent|happened|names?|"
+    r"created|added|entered|registered|between|during|since|"
+    r"full|complete|each|soho|shoho|saho|"
     r"amar|amader|amra|ami|apnar|apni|tumi|tomar|er|r|ta|ti|te|tar|ki|kii|ke|kar|kake|kon|konta|"
     r"konti|kobe|kothay|kemon|keno|koto|koyta|koita|mot|sob|shob|gulo|gula|guli|gular|gulor|ei|oi|"
     r"o|ar|aro|ekhon|ekhono|akhon|ache|achhe|ase|asa|asha|ashe|asche|asse|aise|eseche|eshechhe|"
@@ -372,6 +390,83 @@ def _days(match: re.Match[str]) -> int:
     return max(1, min(366, int(match["n"]) * size))
 
 
+def _nearest_year(value: date, today: date) -> date:
+    """A day typed without a year is the one closest to today, past or coming."""
+    options = []
+    for year in (today.year - 1, today.year, today.year + 1):
+        try:
+            options.append(value.replace(year=year))
+        except ValueError:  # 29 February
+            continue
+    return min(options, key=lambda item: abs((item - today).days))
+
+
+def typed_days(text: str, today: date) -> tuple[date, date, int, int] | None:
+    """Days typed as a date: "5 December", "1 to 15 December", "1/12/2026 to 15/12/2026".
+
+    Returns the first day, the last day and where the words are. Words such as "tomorrow" or
+    "Monday" are not typed days, because in a question about records they can mean either side.
+    """
+    mentions = [
+        item for item in find_dates(text, today) if _TYPED_DAY.search(text[item.start : item.end])
+    ]
+    if not mentions:
+        return None
+
+    def value(index: int) -> date:
+        item = mentions[index]
+        has_year = re.search(r"20\d{2}", text[item.start : item.end])
+        return item.value if has_year else _nearest_year(item.value, today)
+
+    first = mentions[0]
+    start = end = value(0)
+    left, right = first.start, first.end
+    if len(mentions) > 1 and _RANGE_JOIN.match(text[first.end : mentions[1].start]):
+        end, right = value(1), mentions[1].end
+    elif match := _RANGE_FIRST_DAY.search(text[:left]):
+        try:
+            start, left = end.replace(day=int(match["day"])), match.start()
+        except ValueError:
+            pass
+    if lead := _RANGE_LEAD.search(text[:left]):
+        left = lead.start()
+    elif start == end and (until := _RANGE_UNTIL.search(text[:left])):
+        # "By 5 January" is every day from today to that day.
+        start, left = min(today, end), until.start()
+    if tail := _RANGE_TAIL.match(text[right:]):
+        right += tail.end()
+    return min(start, end), max(start, end), left, right
+
+
+def use_typed_days(plan: Plan, question: str, previous: Step | None) -> None:
+    """Days come from the words of the question, never from a planner's guess.
+
+    A question with typed days gets exactly those days on every lookup that can use them. A
+    "range" without typed days repeats the previous range in a follow-up, and is refused otherwise.
+    """
+    text = _Text(question)
+    found = typed_days(text.full, today_in_dhaka())
+    for step in plan.steps:
+        if found and step.lookup in DATED_LOOKUPS:
+            step.period, step.period_days, step.month = "range", None, None
+            step.date_from, step.date_to = found[0].isoformat(), found[1].isoformat()
+        elif step.period == "range" and not found:
+            if not (previous and previous.period == "range" and previous.date_from):
+                raise ValueError("The plan has a date range that is not in the question.")
+            step.date_from, step.date_to = previous.date_from, previous.date_to
+        elif step.period != "range":
+            step.date_from = step.date_to = None
+    if (
+        found
+        and plan.not_covered
+        and (
+            find_dates(plan.not_covered, today_in_dhaka())
+            or plan.not_covered.casefold() in text.full[found[2] : found[3]].casefold()
+        )
+    ):
+        plan.not_covered = None
+
+
 class RulePlanner:
     async def plan(self, question: str, context: ChatContext) -> Plan:
         return plan_question(question, context)
@@ -383,17 +478,26 @@ def _read_filters(text: _Text) -> dict[str, Any]:
     if text.take(_NO_CONTACT):
         length = text.take(_LONG)
         found["no_contact_days"] = _days(length) if length and length["n"] else 7
+    typed = typed_days(text.rest, today_in_dhaka())
+    if typed:
+        # "1 to 15 December" wins over "this month" in the same question.
+        text.blank(typed[2], typed[3])
+        found.update(period="range", date_from=typed[0].isoformat(), date_to=typed[1].isoformat())
     for name, pattern in _PERIODS:
         match = text.take(pattern)
+        if match and "period" in found:
+            if not typed:
+                # A second period, as in "this month with last month". No lookup compares two.
+                found["second_period"] = match[0].strip()
+            continue
         if match:
             found["period"] = name
             if name == "last_days":
                 found["period_days"] = _days(match)
-            break
-    else:
+    if "period" not in found:
         dates = find_dates(text.rest, today_in_dhaka())
         for number, names in enumerate(_MONTHS, start=1):
-            # "5 December" is one day, which no lookup can filter on. "December" is a month.
+            # "Monday" is a day that no lookup can filter on. "December" is a month.
             match = None if dates else text.rest and _w(names, tail=True).search(text.rest)
             if match:
                 text.blank(*match.span())
@@ -440,6 +544,9 @@ def _read_filters(text: _Text) -> dict[str, Any]:
     return found
 
 
+_PERIOD_KEYS = ("period", "period_days", "month", "date_from", "date_to")
+
+
 def plan_question(question: str, context: ChatContext) -> Plan:
     language = question_language(question)
 
@@ -461,11 +568,23 @@ def plan_question(question: str, context: ChatContext) -> Plan:
     if text.has(_CHANGE):
         return one("change_request")
 
+    if (
+        text.has(_THANKS)
+        and "?" not in text.full
+        and len(_WORD.findall(text.full)) <= 6
+        and not any(text.has(pattern) for pattern in (_LEAD, _DEAL, _CONTACT, _COUNT, _SALES))
+        and not any(text.has(pattern) for _, pattern in _FOCUS)
+    ):
+        return one("thanks")
+
     dates = find_dates(text.full, today_in_dhaka())
     filters = _read_filters(text)
+    second_period = filters.pop("second_period", None)
     if dates and "period" not in filters and "no_contact_days" not in filters:
         not_covered = text.full[dates[0].start : dates[0].end]
         text.blank(dates[0].start, dates[0].end)
+    elif second_period:
+        not_covered = second_period
 
     number = None
     for index, words in enumerate(_ORDINALS, start=1):
@@ -475,6 +594,9 @@ def plan_question(question: str, context: ChatContext) -> Plan:
     those = text.take(_THOSE) is not None
     theirs = text.has(_THEIRS)
     focus = next((name for name, pattern in _FOCUS if text.take(pattern)), None)
+    # A second field word, as in "status and budget", is a field too and never a name.
+    for _, pattern in _FOCUS:
+        take_all(text, pattern)
     details = text.take(_DETAILS) is not None
     closing = text.take(_CLOSING) is not None
     lost, won = take_all(text, _LOST), take_all(text, _WON)
@@ -497,7 +619,7 @@ def plan_question(question: str, context: ChatContext) -> Plan:
             activity, is_activity = kind, True
             break
 
-    period = {key: filters[key] for key in ("period", "period_days", "month") if key in filters}
+    period = {key: filters[key] for key in _PERIOD_KEYS if key in filters}
     owner = {"owner": filters["owner"]} if "owner" in filters else {}
     name = text.leftover()
     is_record = deal or lead or contact or details or focus or counted or is_activity
@@ -519,7 +641,7 @@ def plan_question(question: str, context: ChatContext) -> Plan:
     if previous and (those or (says_nothing_new and (filters or name) and not (focus or details))):
         fields = previous.model_dump(exclude_defaults=True)
         if "period" in filters:
-            for key in ("period", "period_days", "month"):
+            for key in _PERIOD_KEYS:
                 fields.pop(key, None)
         fields.update(filters)
         if name:
@@ -551,7 +673,7 @@ def plan_question(question: str, context: ChatContext) -> Plan:
     if contact and not lead and not filters.get("no_contact_days"):
         keep_sort = {key: filters[key] for key in ("sort", "limit") if key in filters}
         return one("find_contacts", name=name, **keep_sort, **period, **owner)
-    if lead or filters.keys() - {"period", "period_days", "month", "owner"}:
+    if lead or filters.keys() - {*_PERIOD_KEYS, "owner"}:
         filters.pop("stage", None)
         if is_open and "lead_statuses" not in filters:
             filters["lead_statuses"] = ["new", "contacted", "qualified"]

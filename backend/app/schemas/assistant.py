@@ -37,6 +37,15 @@ class CitedRecord(BaseModel):
     detail: str
     # The lead page to open. Deals and customers have no page of their own yet.
     lead_id: uuid.UUID | None = None
+    # The same facts as `detail`, apart, so the page can show them in columns. Answers saved
+    # before these fields existed have only `detail`.
+    customer: str | None = None
+    owner: str | None = None
+    # A lead's status code, such as "contacted".
+    status: str | None = None
+    # A deal's stage name, such as "Proposal Sent".
+    stage: str | None = None
+    amount: str | None = None
 
 
 class ChatMessageRead(BaseModel):

@@ -7,6 +7,14 @@ export interface CitedRecord {
   label: string;
   detail: string;
   lead_id: string | null;
+  /** The facts of `detail`, apart. Answers saved by an older version have only `detail`. */
+  customer?: string | null;
+  owner?: string | null;
+  /** A lead's status code. */
+  status?: string | null;
+  /** A deal's stage name. */
+  stage?: string | null;
+  amount?: string | null;
 }
 
 export interface ChatMessage {

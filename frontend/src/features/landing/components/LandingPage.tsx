@@ -3,6 +3,10 @@ import Link from "next/link";
 import { ArrowUp, Plus } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Toaster } from "@/components/ui/Toaster";
+import {
+  FooterAccountLink,
+  HeaderAccount,
+} from "@/features/landing/components/AccountLinks";
 import { DemoRequestForm } from "@/features/landing/components/DemoRequestForm";
 import { FeatureGrid } from "@/features/landing/components/FeatureGrid";
 import { HeroScene } from "@/features/landing/components/HeroScene";
@@ -22,6 +26,7 @@ const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700";
 const FOCUS_DARK =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+const FOOTER_LINK = `inline-flex min-h-11 items-center rounded text-slate-300 underline-offset-4 hover:text-white hover:underline lg:min-h-9 ${FOCUS_DARK}`;
 const HEADING =
   "text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.03em] sm:text-5xl";
 
@@ -31,7 +36,14 @@ const NAV_LINKS = [
   { href: "#how-it-works", label: "How it works" },
 ];
 
-const FOOTER_GROUPS = [
+interface FooterLink {
+  href: string;
+  label: string;
+  /** A signed-in visitor gets a link to the CRM here instead. */
+  account?: boolean;
+}
+
+const FOOTER_GROUPS: { title: string; links: FooterLink[] }[] = [
   {
     title: "Explore",
     links: [
@@ -44,7 +56,7 @@ const FOOTER_GROUPS = [
   {
     title: "Get started",
     // The demo button sits right above these links, so it is not listed again.
-    links: [{ href: "/login", label: "Sign in" }],
+    links: [{ href: "/login", label: "Sign in", account: true }],
   },
 ];
 
@@ -164,12 +176,9 @@ function Header() {
           </ul>
         </nav>
         <div className="flex items-center gap-5">
-          <Link
-            href="/login"
-            className={`whitespace-nowrap rounded py-2 text-sm font-medium text-slate-200 hover:text-white ${FOCUS_DARK}`}
-          >
-            Sign in
-          </Link>
+          <HeaderAccount
+            linkClassName={`whitespace-nowrap rounded py-2 text-sm font-medium text-slate-200 hover:text-white ${FOCUS_DARK}`}
+          />
           <DemoLink className="hidden h-9 border border-white/50 px-3 text-sm text-white hover:bg-white/10 sm:inline-flex lg:px-4" />
         </div>
       </div>
@@ -540,12 +549,13 @@ function Footer() {
                 <ul className="mt-2">
                   {group.links.map((link) => (
                     <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        className={`inline-flex min-h-11 items-center rounded text-slate-300 underline-offset-4 hover:text-white hover:underline lg:min-h-9 ${FOCUS_DARK}`}
-                      >
-                        {link.label}
-                      </Link>
+                      {link.account ? (
+                        <FooterAccountLink className={FOOTER_LINK} />
+                      ) : (
+                        <Link href={link.href} className={FOOTER_LINK}>
+                          {link.label}
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>

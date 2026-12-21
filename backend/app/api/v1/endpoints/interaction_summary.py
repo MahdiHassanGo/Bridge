@@ -1,9 +1,11 @@
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import and_, or_, select
+from sqlalchemy.orm import joinedload
 
 from app.core.access import scope_to_user
 from app.core.deps import CurrentUser, DbSession
@@ -11,6 +13,7 @@ from app.core.rate_limit import RateLimiter
 from app.models.activity import Activity
 from app.models.deal import Deal
 from app.models.lead import Lead
+from app.models.mixins import utcnow
 from app.services.ai.interaction_summary import InteractionSummary, SummarySource, summarize
 
 router = APIRouter(prefix="/story-so-far", tags=["Story So Far"])
@@ -24,6 +27,11 @@ class StorySoFar(BaseModel):
     source: SummarySource | None = None
     activities_used: int = 0
     limited: bool = False
+    channels: list[str] = Field(default_factory=list)
+    earliest_activity_at: datetime | None = None
+    latest_activity_at: datetime | None = None
+    generated_at: datetime | None = None
+    fallback_reason: str | None = None
 
 
 @router.post("/{parent}/{record_id}", response_model=StorySoFar)
@@ -65,20 +73,27 @@ async def read_story(
     rows = (
         await db.scalars(
             select(Activity)
+            .options(joinedload(Activity.author))
             .where(activity_scope, Activity.deleted_at.is_(None))
             .order_by(Activity.occurred_at.desc(), Activity.id.desc())
             .limit(MAX_ACTIVITIES + 1)
         )
-    ).all()
+    ).unique().all()
     limited = len(rows) > MAX_ACTIVITIES
+    selected = rows[:MAX_ACTIVITIES]
     entries = []
-    for activity in rows[:MAX_ACTIVITIES]:
+    channels: list[str] = []
+    for activity in selected:
         body = activity.body or ""
         limited |= len(body) > MAX_BODY
+        if activity.type not in channels:
+            channels.append(activity.type)
         entries.append(
             {
                 "date": activity.occurred_at.isoformat(),
                 "type": activity.type,
+                "direction": activity.direction or "",
+                "by": activity.author.full_name if activity.author else "",
                 "subject": activity.subject or "",
                 "body": body[:MAX_BODY],
                 "outcome": activity.outcome or "",
@@ -86,6 +101,18 @@ async def read_story(
         )
     if not entries:
         return StorySoFar()
-    await db.rollback()  # Release the connection before waiting on Gemini.
-    story, source = await summarize(entries)
-    return StorySoFar(story=story, source=source, activities_used=len(entries), limited=limited)
+    latest_at = selected[0].occurred_at
+    earliest_at = selected[-1].occurred_at
+    await db.rollback()  # Release the connection before waiting on external AI APIs.
+    story, source, fallback_reason = await summarize(entries)
+    return StorySoFar(
+        story=story,
+        source=source,
+        activities_used=len(entries),
+        limited=limited,
+        channels=channels,
+        earliest_activity_at=earliest_at,
+        latest_activity_at=latest_at,
+        generated_at=utcnow(),
+        fallback_reason=fallback_reason,
+    )

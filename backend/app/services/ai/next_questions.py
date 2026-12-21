@@ -38,7 +38,7 @@ QUESTIONS: dict[str, NextQuestion] = {
     "no_contact": NextQuestion(
         (
             "Which leads had no contact for 7 days?",
-            "৭ দিন ধরে কোন লিডে যোগাযোগ হয়নি?",
+            "7 দিন ধরে কোন লিডে যোগাযোগ হয়নি?",
             "7 din dhore kon lead e jogajog hoyni?",
         ),
         lambda step: step.no_contact_days is not None,

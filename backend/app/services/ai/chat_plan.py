@@ -36,6 +36,7 @@ Lookup = Literal[
     "not_available",
     "change_request",
     "help",
+    "thanks",
 ]
 LeadStatusName = Literal["new", "contacted", "qualified", "unqualified", "converted"]
 SourceCode = Literal[
@@ -52,6 +53,7 @@ Period = Literal[
     "this_year",
     "last_days",
     "month",
+    "range",
 ]
 MAX_RECORDS = 10
 
@@ -79,6 +81,9 @@ class Step(BaseModel):
     period: Period | None = None
     period_days: int | None = Field(default=None, ge=1, le=366)
     month: int | None = Field(default=None, ge=1, le=12)
+    # First and last day of period "range", as YYYY-MM-DD. Bridge reads them from the question.
+    date_from: str | None = Field(default=None, pattern=r"^20\d{2}-\d{2}-\d{2}$")
+    date_to: str | None = Field(default=None, pattern=r"^20\d{2}-\d{2}-\d{2}$")
     # Which date of a deal the period is about. Empty picks the usual one for its status.
     period_on: Literal["created", "closed", "expected_close"] | None = None
     # Words such as "50 lakh". Python turns them into numbers.

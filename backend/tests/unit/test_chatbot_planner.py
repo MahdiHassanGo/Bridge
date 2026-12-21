@@ -1,7 +1,9 @@
 """CRM assistant: reading questions. Gemini is always mocked; nothing reaches Google."""
 
 import json
+import re
 from collections.abc import Callable
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
@@ -11,12 +13,18 @@ from pydantic import SecretStr, ValidationError
 
 from app.core.config import get_settings
 from app.services.ai import chat_plan
-from app.services.ai.answer_text import group_digits, money_totals
+from app.services.ai.answer_text import TEXT, Words, group_digits, money_totals
 from app.services.ai.chat_plan import ChatContext, Plan, Step, read_question
+from app.services.ai.crm_lookups import period_range
 from app.services.ai.gemini_planner import SCHEMA, GeminiPlanner
 from app.services.ai.name_match import base_form, sound
 from app.services.ai.next_questions import QUESTIONS, next_question_keys, next_questions
-from app.services.ai.rule_planner import picked_number, plan_question, question_language
+from app.services.ai.rule_planner import (
+    picked_number,
+    plan_question,
+    question_language,
+    typed_days,
+)
 
 KEY = "fake-key-for-tests"
 NO_CONTEXT = ChatContext()
@@ -212,10 +220,81 @@ def test_next_questions_follow_the_answer() -> None:
     assert next_questions(None, "en", None, False) == []
 
 
-def test_an_exact_day_is_reported_as_not_used() -> None:
-    plan = plan_question("How many leads came on 5 December?", NO_CONTEXT)
-    assert plan.not_covered == "5 December"
+@pytest.mark.parametrize(
+    ("question", "first", "last"),
+    [
+        ("How many leads came on 5 December 2026?", "2026-12-05", "2026-12-05"),
+        ("Leads created between 1 December 2026 and 15 December 2026", "2026-12-01", "2026-12-15"),
+        ("leads between 1 and 15 December 2026", "2026-12-01", "2026-12-15"),
+        ("leads from 1/12/2026 to 15/12/2026", "2026-12-01", "2026-12-15"),
+        ("leads from 15/12/2026 to 1/12/2026", "2026-12-01", "2026-12-15"),
+        ("1 december 2026 theke 15 december 2026 porjonto koyta lead asche?", "2026-12-01",
+         "2026-12-15"),
+        ("১ ডিসেম্বর ২০২৬ থেকে ১৫ ডিসেম্বর ২০২৬ পর্যন্ত কয়টা লিড এসেছে?", "2026-12-01", "2026-12-15"),
+        # Typed days win over a period named in the same question.
+        ("leads from 1/12/2026 to 15/12/2026 this month", "2026-12-01", "2026-12-15"),
+    ],
+)  # fmt: skip
+def test_typed_days_become_an_exact_range(question: str, first: str, last: str) -> None:
+    plan = plan_question(question, NO_CONTEXT)
+    step = plan.steps[0]
+    assert (step.lookup, step.period, step.date_from, step.date_to) == (
+        "find_leads", "range", first, last,
+    )  # fmt: skip
+    assert (step.name, plan.not_covered) == (None, None)
+
+
+def test_a_day_without_a_year_is_the_one_closest_to_today() -> None:
+    today = date(2026, 12, 21)
+    assert typed_days("leads on 1 December", today)[:2] == (date(2026, 12, 1), date(2026, 12, 1))
+    assert typed_days("closing on 5 January", today)[:2] == (date(2027, 1, 5), date(2027, 1, 5))
+    assert typed_days("leads on 20 December", date(2027, 1, 3))[0] == date(2026, 12, 20)
+    # "By" a day is every day from today to that day.
+    assert typed_days("deals closing by 5 January", today)[:2] == (today, date(2027, 1, 5))
+    assert typed_days("leads tomorrow or on Monday", today) is None
+
+
+def test_a_day_that_is_not_typed_as_a_date_is_reported_as_not_used() -> None:
+    plan = plan_question("How many leads came tomorrow?", NO_CONTEXT)
+    assert plan.not_covered == "tomorrow"
     assert plan.steps[0].period is None
+
+
+def test_a_range_becomes_real_days() -> None:
+    today = date(2026, 12, 21)
+    step = Step(lookup="find_leads", period="range", date_from="2026-12-15", date_to="2026-12-01")
+    assert period_range(step, today) == (date(2026, 12, 1), date(2026, 12, 15))
+    assert period_range(Step(lookup="find_leads", period="range"), today) is None
+    broken = Step(lookup="find_leads", period="range", date_from="2026-02-31", date_to="2026-03-01")
+    assert period_range(broken, today) is None
+    with pytest.raises(ValidationError):
+        Step(lookup="find_leads", period="range", date_from="1 December")
+
+
+def test_a_second_period_is_reported_and_never_read_as_a_name() -> None:
+    plan = plan_question("Compare new leads this month with last month", NO_CONTEXT)
+    step = plan.steps[0]
+    assert (step.period, step.name, plan.not_covered) == ("this_month", None, "last month")
+
+
+@pytest.mark.parametrize(
+    ("question", "language"),
+    [("thanks, that helps", "en"), ("Thank you", "en"), ("dhonnobad", "banglish"),
+     ("ধন্যবাদ", "bn")],
+)  # fmt: skip
+def test_thanks_gets_a_short_reply(question: str, language: str) -> None:
+    plan = plan_question(question, NO_CONTEXT)
+    assert (plan.steps[0].lookup, plan.language) == ("thanks", language)
+    assert Words(plan.language)("thanks") != Words(plan.language)("help")
+
+
+@pytest.mark.parametrize(
+    ("question", "lookup"),
+    [("thanks, show my leads", "find_leads"), ("thanks what is Rahim's number", "customer"),
+     ("Thank you Traders er phone number", "customer")],
+)  # fmt: skip
+def test_thanks_with_a_question_is_still_answered(question: str, lookup: str) -> None:
+    assert step_of(question).lookup == lookup
 
 
 def test_a_plan_cannot_name_a_user_or_an_unknown_lookup() -> None:
@@ -346,3 +425,73 @@ async def test_without_a_key_gemini_is_never_called(monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(chat_plan, "get_gemini_planner", lambda: pytest.fail("called Gemini"))
     reading = await read_question("How many leads do I have?", NO_CONTEXT)
     assert (reading.engine, reading.fallback_reason) == ("rules", None)
+
+
+async def test_gemini_cannot_guess_a_period_for_typed_days(gemini: Any) -> None:
+    """Gemini once answered "between 1 and 15 December" with "the last 15 days"."""
+    guess = gemini_plan(period="last_days", period_days=15)
+    guess["not_covered"] = "between 1 December 2026 and 15 December 2026"
+    gemini(reply(guess))
+    question = "Leads created between 1 December 2026 and 15 December 2026"
+    reading = await read_question(question, NO_CONTEXT)
+
+    step = reading.plan.steps[0]
+    assert reading.engine == "gemini"
+    assert (step.period, step.period_days) == ("range", None)
+    assert (step.date_from, step.date_to) == ("2026-12-01", "2026-12-15")
+    assert reading.plan.not_covered is None
+
+
+async def test_gemini_cannot_invent_the_days_of_a_range(gemini: Any) -> None:
+    invented = gemini_plan(period="range", date_from="2026-01-01", date_to="2026-01-31")
+    gemini(reply(invented), reply(invented))
+    reading = await read_question("show my leads", NO_CONTEXT)
+
+    assert (reading.engine, reading.fallback_reason) == ("rules", "invalid_answer")
+    assert reading.plan.steps[0].period is None
+
+
+async def test_a_follow_up_keeps_the_range_of_the_previous_answer(gemini: Any) -> None:
+    gemini(
+        reply(
+            {**gemini_plan(period="range"), "steps": [{"lookup": "find_deals", "period": "range"}]}
+        )
+    )
+    previous = Step(
+        lookup="find_leads", period="range", date_from="2026-12-01", date_to="2026-12-15"
+    )
+    reading = await read_question("and deals?", ChatContext(["leads 1 to 15 dec"], previous, 3))
+
+    step = reading.plan.steps[0]
+    assert (step.lookup, step.date_from, step.date_to) == ("find_deals", "2026-12-01", "2026-12-15")
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Show all my leads with status and budget",
+        "leads with owner and phone",
+        "amar lead gulo status soho dekhao",
+        "show my leads with full details",
+        "list my leads with their budgets",
+    ],
+)
+def test_field_words_in_a_list_question_are_not_read_as_a_name(question: str) -> None:
+    step = step_of(question)
+    assert step.lookup == "find_leads"
+    assert step.name is None
+
+
+def test_a_field_word_after_a_name_still_asks_about_that_customer() -> None:
+    step = step_of("What is the status and budget of Rahim's lead")
+    assert (step.lookup, step.name) == ("customer", "Rahim")
+
+
+def test_the_assistant_writes_every_number_in_one_set_of_digits() -> None:
+    # Counts, amounts and dates from the CRM are in 0-9, so the fixed Bangla text is too.
+    # Otherwise one answer reads "১টি লিড" and the next "6টি লিড".
+    written = [text for texts in TEXT.values() for text in texts]
+    written += [text for question in QUESTIONS.values() for text in question.texts]
+    assert written
+    for text in written:
+        assert not re.search("[০-৯]", text), text

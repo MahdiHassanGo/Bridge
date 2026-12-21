@@ -17,6 +17,7 @@ from pydantic import SecretStr
 from app.services.ai.chat_plan import MAX_RECORDS, ChatContext, Plan, Step
 from app.services.ai.gemini_extractor import TIMEOUT, URL
 from app.services.ai.lead_extraction import ExtractorUnavailable
+from app.services.ai.rule_planner import use_typed_days
 from app.services.normalizers.text import ascii_digits, nfc
 
 logger = logging.getLogger(__name__)
@@ -50,6 +51,7 @@ not_available: lead scores or hot, warm and cold leads (feature lead_scores), fo
 reminders or who to follow up (follow_ups), quotations (quotations), daily plan (todays_plan),
 notifications (notifications).
 change_request: the user wants to create, edit, assign, send or delete something.
+thanks: the user only thanks you or says goodbye.
 help: greetings, what can you do, and anything that is not about the CRM.
 
 name: the customer, company, lead, deal or team member, copied as typed but without "'s",
@@ -60,7 +62,10 @@ owner: me only for "my", "amar" or "আমার" records; "our", "amader" and "
 unassigned when nobody owns them.
 lead_statuses: "new leads" with a period means leads that came in, so leave this empty then.
 period: the time the question is about, with period_days for last_days and month (1 to 12)
-for month. Null when no time is mentioned.
+for month. Null when no time is mentioned. Use range when exact days are typed, such as
+"between 1 and 15 December" or "on 5 December", and leave date_from and date_to null: Bridge
+reads the days itself. When two periods are compared, use the first one and put the words of
+the second one in not_covered.
 period_on: expected_close only for deals expected to close.
 min_amount, max_amount: the amount words as typed, such as "50 lakh". "more than" is min_amount.
 no_contact_days: leads without contact for this many days; 7 when only "a long time" is said.
@@ -122,6 +127,7 @@ def _check_against_question(plan: Plan, question: str, context: ChatContext) -> 
             raise ValueError("The plan has a period without its length.")
         if step.period == "month" and step.month is None:
             raise ValueError("The plan has a month without its number.")
+    use_typed_days(plan, question, context.last_step)
     if plan.not_covered and _plain(plan.not_covered) not in _plain(question):
         plan.not_covered = None
     return plan

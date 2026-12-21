@@ -2,44 +2,60 @@
 
 interface Source {
   label: string;
+  /** Fill, text and border classes, in that order. */
+  classes: string;
+}
+
+// The same classes as `SourceBadge` in the leads list. The badge colours are read from the page,
+// so a change to the palette in `globals.css` reaches the scene without a second edit here.
+const SOURCES = {
+  whatsapp: {
+    label: "WhatsApp",
+    classes: "bg-green-100 text-green-800 border-green-200",
+  },
+  facebook: {
+    label: "Facebook",
+    classes: "bg-indigo-100 text-indigo-800 border-indigo-200",
+  },
+  phone: {
+    label: "Phone call",
+    classes: "bg-orange-100 text-orange-800 border-orange-200",
+  },
+  walkIn: {
+    label: "Walk-in",
+    classes: "bg-yellow-100 text-yellow-800 border-yellow-200",
+  },
+  website: {
+    label: "Website",
+    classes: "bg-cyan-100 text-cyan-800 border-cyan-200",
+  },
+} satisfies Record<string, Source>;
+
+interface BadgeColors {
   fill: string;
   line: string;
   text: string;
 }
 
-// The same colours as `SourceBadge` in the leads list.
-const SOURCES = {
-  whatsapp: {
-    label: "WhatsApp",
-    fill: "#dcfce7",
-    line: "#bbf7d0",
-    text: "#166534",
-  },
-  facebook: {
-    label: "Facebook",
-    fill: "#e0e7ff",
-    line: "#c7d2fe",
-    text: "#3730a3",
-  },
-  phone: {
-    label: "Phone call",
-    fill: "#ffedd5",
-    line: "#fed7aa",
-    text: "#9a3412",
-  },
-  walkIn: {
-    label: "Walk-in",
-    fill: "#fef9c3",
-    line: "#fef08a",
-    text: "#854d0e",
-  },
-  website: {
-    label: "Website",
-    fill: "#cffafe",
-    line: "#a5f3fc",
-    text: "#155e75",
-  },
-} satisfies Record<string, Source>;
+const badgeColors = new Map<string, BadgeColors>();
+
+/** Ask the browser which colours the badge classes give. A canvas cannot use the classes itself. */
+function colorsOf(source: Source): BadgeColors {
+  const known = badgeColors.get(source.classes);
+  if (known) return known;
+  const probe = document.createElement("span");
+  probe.className = `hidden border ${source.classes}`;
+  document.body.append(probe);
+  const style = getComputedStyle(probe);
+  const colors = {
+    fill: style.backgroundColor,
+    line: style.borderTopColor,
+    text: style.color,
+  };
+  probe.remove();
+  badgeColors.set(source.classes, colors);
+  return colors;
+}
 
 export interface Inquiry {
   source: Source;
@@ -107,14 +123,15 @@ function drawBadge(
   const padding = 22;
   const height = 76;
   const width = Math.ceil(c.measureText(source.label).width) + padding * 2;
+  const colors = colorsOf(source);
   c.beginPath();
   c.roundRect(x, y - height / 2, width, height, 18);
-  c.fillStyle = source.fill;
+  c.fillStyle = colors.fill;
   c.fill();
-  c.strokeStyle = source.line;
+  c.strokeStyle = colors.line;
   c.lineWidth = 3;
   c.stroke();
-  c.fillStyle = source.text;
+  c.fillStyle = colors.text;
   c.fillText(source.label, x + padding, y + 2);
 }
 

@@ -19,7 +19,7 @@ import type { ActivityDirection, ActivityType } from "@/types/activities";
 const SCOPE_LABELS: Record<string, string> = {
   admin: "All teams",
   manager: "Teams you lead",
-  sales_rep: "Your communications",
+  sales_rep: "Yours only",
 };
 
 function BarList({
@@ -94,7 +94,7 @@ export function CommunicationsDashboard() {
               onChange={(event) =>
                 setTypeFilter(event.target.value as ActivityType | "")
               }
-              className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
+              className="h-9 rounded-lg border border-field bg-white px-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
             >
               <option value="">All channels</option>
               {ACTIVITY_TYPES.map((item) => (
@@ -115,7 +115,7 @@ export function CommunicationsDashboard() {
                   event.target.value as ActivityDirection | "",
                 )
               }
-              className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
+              className="h-9 rounded-lg border border-field bg-white px-3 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
             >
               <option value="">All directions</option>
               {ACTIVITY_DIRECTIONS.map((item) => (
@@ -227,7 +227,7 @@ export function CommunicationsDashboard() {
               placeholder="Search subject, notes, lead..."
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              className="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700 sm:w-64"
+              className="h-9 w-full rounded-lg border border-field bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700 sm:w-64"
             />
           </div>
           <CommunicationTimeline

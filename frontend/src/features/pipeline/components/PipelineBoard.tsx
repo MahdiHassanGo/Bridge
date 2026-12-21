@@ -578,7 +578,7 @@ export function PipelineBoard() {
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search deals, contacts, companies…"
-            className="block h-8 w-full rounded-lg border border-slate-200 bg-white pr-3 pl-8 text-xs text-slate-900 transition-colors hover:border-slate-300 focus:border-blue-600 focus:outline-none"
+            className="block h-8 w-full rounded-lg border border-field bg-white pr-3 pl-8 text-xs text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-500 focus:border-blue-600 focus:outline-none"
           />
         </div>
 
@@ -587,7 +587,7 @@ export function PipelineBoard() {
             aria-label="Filter by owner"
             value={ownerFilter}
             onChange={(e) => setOwnerFilter(e.target.value)}
-            className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-blue-600 focus:outline-none"
+            className="h-8 rounded-lg border border-field bg-white px-2.5 text-xs text-slate-700 focus:border-blue-600 focus:outline-none"
           >
             <option value="">All owners</option>
             {board?.owners.map((owner) => (
@@ -602,7 +602,7 @@ export function PipelineBoard() {
           aria-label="Sort deals"
           value={sort}
           onChange={(e) => setSort(e.target.value as BoardSort)}
-          className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-700 focus:border-blue-600 focus:outline-none"
+          className="h-8 rounded-lg border border-field bg-white px-2.5 text-xs text-slate-700 focus:border-blue-600 focus:outline-none"
         >
           <option value="position">Manual order</option>
           <option value="amount_desc">Highest value</option>
@@ -617,7 +617,7 @@ export function PipelineBoard() {
           className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
             rottingOnly
               ? "border-amber-300 bg-amber-50 text-amber-800"
-              : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+              : "border-field bg-white text-slate-700 hover:bg-slate-100"
           }`}
         >
           <AlertTriangle className="h-3.5 w-3.5" />

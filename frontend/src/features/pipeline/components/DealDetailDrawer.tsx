@@ -170,7 +170,7 @@ export function DealDetailDrawer({
                     onMoveRequest(deal, next);
                   }
                 }}
-                className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1.5 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-blue-600 focus:outline-none"
               >
                 {stages.map((stage) => (
                   <option key={stage.id} value={stage.id}>
@@ -238,7 +238,7 @@ export function DealDetailDrawer({
                 maxLength={200}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
               />
             </label>
 
@@ -251,7 +251,7 @@ export function DealDetailDrawer({
                   step="0.01"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="mt-1 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                 />
               </label>
               <label className="block text-xs font-medium text-slate-600">
@@ -263,7 +263,7 @@ export function DealDetailDrawer({
                   pattern="[A-Z]{3}"
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value.toUpperCase())}
-                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="mt-1 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                 />
               </label>
             </div>
@@ -275,7 +275,7 @@ export function DealDetailDrawer({
                   type="date"
                   value={expectedCloseDate}
                   onChange={(e) => setExpectedCloseDate(e.target.value)}
-                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="mt-1 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
                 />
               </label>
 
@@ -285,7 +285,7 @@ export function DealDetailDrawer({
                   value={ownerId}
                   onChange={(e) => setOwnerId(e.target.value)}
                   disabled={owners.length === 0}
-                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none disabled:bg-slate-50"
+                  className="mt-1 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none disabled:bg-slate-50"
                 >
                   {canUnassign ? <option value="">Unassigned</option> : null}
                   {owners.map((owner) => (
@@ -364,7 +364,7 @@ export function DealDetailDrawer({
             type="button"
             variant="ghost"
             onClick={() => setConfirmDeleteOpen(true)}
-            className="text-red-600 hover:bg-red-50 hover:text-red-700"
+            className="text-red-600! hover:bg-red-50! hover:text-red-700!"
           >
             <Trash2 className="h-4 w-4" />
             Delete deal

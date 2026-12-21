@@ -194,10 +194,10 @@ function DealCardComponent({
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 onClick={toggleMenu}
-                className={`rounded-md p-1 text-slate-400 transition-all hover:bg-slate-100 hover:text-slate-700 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-blue-600 ${
+                className={`rounded-md p-1 text-slate-400 transition-all hover:bg-slate-100 hover:text-slate-900 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-blue-600 ${
                   menuOpen
                     ? "bg-slate-100 text-slate-700 opacity-100"
-                    : "opacity-0 group-hover:opacity-100"
+                    : "opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
                 }`}
               >
                 <MoreHorizontal className="h-4 w-4" />
@@ -220,7 +220,7 @@ function DealCardComponent({
                           setMenuOpen(false);
                           onOpen(deal.id);
                         }}
-                        className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-slate-700 hover:bg-slate-50"
+                        className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-slate-700 hover:bg-slate-100"
                       >
                         <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
                         View & edit details
@@ -241,7 +241,7 @@ function DealCardComponent({
                                 setMenuOpen(false);
                                 onMoveRequest(deal, stage.id);
                               }}
-                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-slate-700 hover:bg-slate-50"
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-slate-700 hover:bg-slate-100"
                             >
                               <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
                               <span className="truncate">{stage.name}</span>

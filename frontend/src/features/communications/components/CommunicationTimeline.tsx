@@ -116,7 +116,7 @@ export function CommunicationTimeline({
             className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
               typeFilter === ""
                 ? "border-blue-700 bg-blue-50 text-blue-700"
-                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                : "border-field bg-white text-slate-600 hover:bg-slate-100"
             }`}
           >
             All
@@ -132,7 +132,7 @@ export function CommunicationTimeline({
               className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                 typeFilter === item.value
                   ? "border-blue-700 bg-blue-50 text-blue-700"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                  : "border-field bg-white text-slate-600 hover:bg-slate-100"
               }`}
             >
               {item.label}
@@ -227,7 +227,7 @@ export function CommunicationTimeline({
                 <button
                   type="button"
                   onClick={() => setPendingDelete(activity)}
-                  className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-red-600"
+                  className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700"
                   aria-label="Delete interaction"
                 >
                   <Trash2 className="h-4 w-4" strokeWidth={1.75} />

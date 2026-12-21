@@ -107,7 +107,7 @@ export function PipelineColumn({
                   type="button"
                   disabled={isLoadingMore}
                   onClick={() => onLoadMore(stage.id)}
-                  className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-medium text-slate-500 transition-colors hover:bg-white/80 hover:text-slate-800 disabled:opacity-60"
+                  className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-medium text-slate-500 transition-colors hover:bg-white/80 hover:text-slate-900 disabled:opacity-60"
                 >
                   {isLoadingMore ? (
                     <>

@@ -6,9 +6,9 @@
   --bridge-cream: rgb(250, 235, 149);
   --bridge-sage: rgb(144, 220, 202);
   --bridge-ink: rgb(36, 22, 21);
-  --bridge-canvas: color-mix(in srgb, var(--bridge-cream) 36%, white);
+  --bridge-canvas: color-mix(in srgb, var(--bridge-cream) 12%, white);
   --bridge-inverse: color-mix(in srgb, var(--bridge-primary) 42%, var(--bridge-ink));
-  --bridge-line: color-mix(in srgb, var(--bridge-primary) 21%, white);
+  --bridge-line: color-mix(in srgb, var(--bridge-ink) 12%, white);
 }
 
 @theme inline {
@@ -24,6 +24,8 @@
   --color-ink: var(--bridge-ink);
   --color-inverse: var(--bridge-inverse);
   --color-divider: var(--bridge-line);
+  /* Form field borders: at least 3:1 against white and the canvas (WCAG 1.4.11). */
+  --color-field: color-mix(in srgb, var(--bridge-ink) 52%, white);
 
   /* Existing Tailwind utilities follow the theme across the landing page and CRM. */
   --color-blue-50: color-mix(in srgb, var(--bridge-accent) 8%, white);
@@ -37,9 +39,9 @@
   --color-blue-950: var(--bridge-inverse);
 
   --color-slate-50: var(--bridge-canvas);
-  --color-slate-100: color-mix(in srgb, var(--bridge-sage) 24%, white);
+  --color-slate-100: color-mix(in srgb, var(--bridge-ink) 5%, white);
   --color-slate-200: var(--bridge-line);
-  --color-slate-300: color-mix(in srgb, var(--bridge-primary) 27%, white);
+  --color-slate-300: color-mix(in srgb, var(--bridge-ink) 22%, white);
   --color-slate-400: color-mix(in srgb, var(--bridge-ink) 65%, white);
   --color-slate-500: color-mix(in srgb, var(--bridge-ink) 75%, white);
   --color-slate-600: color-mix(in srgb, var(--bridge-ink) 84%, white);
@@ -51,8 +53,48 @@
   --color-emerald-50: color-mix(in srgb, var(--bridge-sage) 32%, white);
   --color-emerald-100: color-mix(in srgb, var(--bridge-sage) 55%, white);
   --color-emerald-200: var(--bridge-sage);
+  --color-emerald-400: color-mix(in srgb, var(--bridge-sage) 85%, var(--bridge-ink));
+  --color-emerald-500: color-mix(in srgb, var(--bridge-sage) 66%, var(--bridge-ink));
+  --color-emerald-600: color-mix(in srgb, var(--bridge-sage) 48%, var(--bridge-ink));
   --color-emerald-700: color-mix(in srgb, var(--bridge-ink) 72%, var(--bridge-sage));
   --color-emerald-800: color-mix(in srgb, var(--bridge-ink) 85%, var(--bridge-sage));
+  --color-green-100: color-mix(in srgb, var(--bridge-sage) 55%, white);
+  --color-green-200: var(--bridge-sage);
+  --color-green-800: color-mix(in srgb, var(--bridge-ink) 85%, var(--bridge-sage));
+
+  /* Warnings use the accent, errors and losses use the primary. No hues outside the palette. */
+  --color-amber-50: color-mix(in srgb, var(--bridge-accent) 14%, white);
+  --color-amber-100: color-mix(in srgb, var(--bridge-accent) 24%, white);
+  --color-amber-200: color-mix(in srgb, var(--bridge-accent) 45%, white);
+  --color-amber-300: color-mix(in srgb, var(--bridge-accent) 70%, white);
+  --color-amber-400: var(--bridge-accent);
+  --color-amber-500: color-mix(in srgb, var(--bridge-accent) 86%, var(--bridge-ink));
+  --color-amber-700: color-mix(in srgb, var(--bridge-ink) 58%, var(--bridge-accent));
+  --color-amber-800: color-mix(in srgb, var(--bridge-ink) 70%, var(--bridge-accent));
+  --color-amber-900: color-mix(in srgb, var(--bridge-ink) 82%, var(--bridge-accent));
+  --color-yellow-100: color-mix(in srgb, var(--bridge-accent) 24%, white);
+  --color-yellow-200: color-mix(in srgb, var(--bridge-accent) 45%, white);
+  --color-yellow-800: color-mix(in srgb, var(--bridge-ink) 70%, var(--bridge-accent));
+
+  --color-red-50: color-mix(in srgb, var(--bridge-primary) 7%, white);
+  --color-red-100: color-mix(in srgb, var(--bridge-primary) 13%, white);
+  --color-red-200: color-mix(in srgb, var(--bridge-primary) 26%, white);
+  --color-red-300: color-mix(in srgb, var(--bridge-primary) 55%, white);
+  --color-red-400: var(--bridge-primary);
+  --color-red-500: color-mix(in srgb, var(--bridge-primary) 80%, var(--bridge-ink));
+  --color-red-600: color-mix(in srgb, var(--bridge-primary) 73%, var(--bridge-ink));
+  --color-red-700: color-mix(in srgb, var(--bridge-primary) 66%, var(--bridge-ink));
+  --color-red-800: color-mix(in srgb, var(--bridge-primary) 58%, var(--bridge-ink));
+  --color-red-900: color-mix(in srgb, var(--bridge-primary) 50%, var(--bridge-ink));
+  --color-rose-50: color-mix(in srgb, var(--bridge-primary) 7%, white);
+  --color-rose-100: color-mix(in srgb, var(--bridge-primary) 13%, white);
+  --color-rose-200: color-mix(in srgb, var(--bridge-primary) 26%, white);
+  --color-rose-400: var(--bridge-primary);
+  --color-rose-500: color-mix(in srgb, var(--bridge-primary) 80%, var(--bridge-ink));
+  --color-rose-600: color-mix(in srgb, var(--bridge-primary) 73%, var(--bridge-ink));
+  --color-rose-700: color-mix(in srgb, var(--bridge-primary) 66%, var(--bridge-ink));
+  --color-rose-800: color-mix(in srgb, var(--bridge-primary) 58%, var(--bridge-ink));
+  --color-rose-900: color-mix(in srgb, var(--bridge-primary) 50%, var(--bridge-ink));
 }
 
 body {

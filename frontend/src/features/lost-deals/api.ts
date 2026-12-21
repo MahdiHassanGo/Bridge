@@ -113,7 +113,7 @@ export function useSave(done?: () => void) {
   });
 }
 export const input =
-  "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:outline-blue-600";
+  "block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:outline-blue-600";
 export function money(value: number | string | null, currency = "BDT") {
   return value === null
     ? "Not recorded"

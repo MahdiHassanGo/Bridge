@@ -76,7 +76,7 @@ export function LeadsBoard() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/leads/capture"
-            className="inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-field bg-white px-4 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           >
             <MessageSquarePlus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             New lead from chat
@@ -176,7 +176,7 @@ export function LeadsBoard() {
                     className={`h-8 rounded-full border px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${
                       isActive
                         ? "border-blue-700 bg-blue-700 font-medium text-white"
-                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                        : "border-field bg-white text-slate-700 hover:bg-slate-100"
                     }`}
                   >
                     {item.label}

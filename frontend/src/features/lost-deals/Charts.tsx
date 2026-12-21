@@ -29,6 +29,9 @@ function amounts(values: Record<string, number>) {
 }
 export function Kpis({ data }: { data: Dashboard }) {
   const s = data.summary;
+  const prev = data.previous;
+  // When the earlier period has no closed deals, one line under the cards says so, instead of one line per card.
+  const hasComparison = Boolean(prev && prev.lost + prev.won);
   const cards = [
     ["Lost deals", ArrowDownRight, "count"],
     ["Customers with lost deals", Users, "customers"],
@@ -46,13 +49,12 @@ export function Kpis({ data }: { data: Dashboard }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {cards.map(([label, Icon, key]) => {
-        const prev = data.previous;
         const comparison =
-          prev && prev.lost + prev.won
+          prev && hasComparison
             ? key === "rate" && prev.rate !== null && s.rate !== null
               ? (s.rate - prev.rate).toFixed(1) + " pp vs prior period"
               : "Previously " + display(prev, key)
-            : "No comparison available";
+            : null;
         return (
           <Card key={key} className="min-w-0">
             <div className="flex items-center justify-between text-sm font-medium text-slate-600">
@@ -74,11 +76,16 @@ export function Kpis({ data }: { data: Dashboard }) {
               {key === "amounts" && s.missing > 0 && (
                 <p>{s.missing} unknown amounts</p>
               )}
-              {prev && comparison}
+              {comparison}
             </div>
           </Card>
         );
       })}
+      {prev && !hasComparison ? (
+        <p className="col-span-full text-xs text-slate-500">
+          No earlier period to compare these numbers with.
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -104,7 +111,7 @@ function Trend({ data, drill }: { data: Dashboard; drill: Drill }) {
           </span>
         </h2>
         <select
-          className="text-sm text-blue-700"
+          className="rounded-lg border border-field bg-white px-2 py-1 text-sm text-blue-700"
           aria-label="Trend metric"
           value={metric}
           onChange={(e) => setMetric(e.target.value)}

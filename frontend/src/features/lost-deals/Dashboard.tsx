@@ -103,7 +103,7 @@ function Records({ query }: { query: string }) {
               <tr
                 key={d.id}
                 onClick={() => setSelected(d.id)}
-                className="grid cursor-pointer gap-1 border-b border-slate-100 p-4 hover:bg-slate-50 md:table-row"
+                className="grid cursor-pointer gap-1 border-b border-slate-100 p-4 hover:bg-slate-100 md:table-row"
               >
                 <td className="min-w-48 md:p-3">
                   <button className="text-left font-semibold text-blue-700">

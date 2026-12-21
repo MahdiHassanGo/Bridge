@@ -124,7 +124,7 @@ function RecordLink({
   return (
     <Link
       href={`/leads/${record.lead_id}`}
-      className={`group ${row} transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700`}
+      className={`group ${row} transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700`}
     >
       {body}
       <ArrowUpRight
@@ -157,7 +157,7 @@ function CopyButton({ text }: { text: string }) {
       onClick={() => void copy()}
       aria-label={copied ? "Answer copied" : "Copy answer"}
       className={`rounded-md p-1.5 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-700 ${
-        copied ? "text-emerald-700" : "text-slate-400 hover:text-slate-700"
+        copied ? "text-emerald-700" : "text-slate-400 hover:text-slate-900"
       }`}
     >
       <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -299,7 +299,7 @@ export function MessageView({
                 <button
                   type="button"
                   onClick={() => onAsk?.(question)}
-                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-left text-xs text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1 text-left text-xs text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
                 >
                   <CornerDownRight
                     className="h-3 w-3 shrink-0 text-slate-400"

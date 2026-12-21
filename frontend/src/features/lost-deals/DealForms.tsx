@@ -370,7 +370,7 @@ export function Picker({ close }: Close) {
         .map((d) => (
           <button
             key={d.id}
-            className="block w-full border-b border-slate-100 py-3 text-left hover:bg-blue-50"
+            className="block w-full border-b border-slate-100 py-3 text-left hover:bg-slate-100"
             onClick={() => setDeal(d)}
           >
             {d.title}

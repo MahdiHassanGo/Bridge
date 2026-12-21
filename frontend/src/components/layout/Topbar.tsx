@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { LogOut, Menu } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { Logo } from "@/components/ui/Logo";
 import { useAuthStore } from "@/stores/auth-store";
 import { useUiStore } from "@/stores/ui-store";
 
@@ -34,7 +35,9 @@ export function Topbar() {
         >
           <Menu className="h-5 w-5" strokeWidth={1.75} />
         </button>
-        <span className="text-sm font-medium text-slate-600">
+        {/* The sidebar is closed on small screens, so the logo moves up here. */}
+        <Logo className="lg:hidden" />
+        <span className="hidden text-sm font-medium text-slate-600 md:inline">
           Team Lobsters workspace
         </span>
       </div>
@@ -50,7 +53,7 @@ export function Topbar() {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-field bg-white px-2.5 text-xs font-medium text-slate-800 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
           >
             <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Sign out</span>

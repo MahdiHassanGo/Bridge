@@ -33,7 +33,7 @@ export function LeadTable({ leads }: { leads: Lead[] }) {
         </thead>
         <tbody className="divide-y divide-slate-200">
           {leads.map((lead) => (
-            <tr key={lead.id} className="transition-colors hover:bg-slate-50">
+            <tr key={lead.id} className="transition-colors hover:bg-slate-100">
               <td className="py-3 pl-6 pr-4">
                 <Link
                   href={`/leads/${lead.id}`}

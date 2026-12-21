@@ -87,7 +87,7 @@ export function NewDealModal({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by lead title, contact, or company"
-                  className="block w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="block w-full rounded-lg border border-field bg-white py-2 pr-3 pl-9 text-sm font-normal text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
                 />
               </div>
             </label>
@@ -117,7 +117,7 @@ export function NewDealModal({
                     <button
                       type="button"
                       onClick={() => pickLead(lead)}
-                      className="block w-full px-3.5 py-2.5 text-left transition-colors hover:bg-blue-50"
+                      className="block w-full px-3.5 py-2.5 text-left transition-colors hover:bg-slate-100"
                     >
                       <p className="text-sm font-medium text-slate-900">
                         {lead.title}
@@ -187,7 +187,7 @@ export function NewDealModal({
                 maxLength={200}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
               />
             </label>
 
@@ -197,7 +197,7 @@ export function NewDealModal({
                 <select
                   value={stageId}
                   onChange={(e) => setStageId(e.target.value)}
-                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="mt-1 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
                 >
                   <option value="">Auto (match lead status)</option>
                   {openStages.map((stage) => (
@@ -218,7 +218,7 @@ export function NewDealModal({
                   step="0.01"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
-                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="mt-1 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
                 />
               </label>
               <label className="block text-sm font-medium text-slate-700">
@@ -230,7 +230,7 @@ export function NewDealModal({
                   pattern="[A-Z]{3}"
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value.toUpperCase())}
-                  className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
+                  className="mt-1 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
                 />
               </label>
             </div>
@@ -241,7 +241,7 @@ export function NewDealModal({
                 type="date"
                 value={expectedCloseDate}
                 onChange={(e) => setExpectedCloseDate(e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="mt-1 block w-full rounded-lg border border-field bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-blue-600 focus:outline-none"
               />
             </label>
 

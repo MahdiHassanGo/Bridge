@@ -236,7 +236,6 @@ describe("LandingPage", () => {
       ["Product", "#product"],
       ["How it works", "#how-it-works"],
       ["FAQ", "#questions"],
-      ["Request a demo", "#demo"],
       ["Sign in", "/login"],
     ]);
     expect(

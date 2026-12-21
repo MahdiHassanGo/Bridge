@@ -8,15 +8,17 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   ref?: Ref<HTMLButtonElement>;
 }
 
+// A disabled button is plain grey in every variant, so it is never mistaken for the gold call to action.
+// The outline of the secondary button uses the form field border, which is 3:1 against white and the canvas.
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-blue-700 text-white hover:bg-blue-800 disabled:bg-blue-400 disabled:text-ink border border-transparent",
+    "bg-blue-700 text-white hover:bg-blue-800 border border-transparent disabled:bg-slate-200 disabled:text-slate-500",
   secondary:
-    "bg-white text-slate-800 hover:bg-slate-50 border border-slate-300 disabled:text-slate-400",
+    "bg-white text-slate-800 hover:bg-slate-100 border border-field disabled:border-slate-300 disabled:bg-white disabled:text-slate-400",
   ghost:
-    "bg-transparent text-slate-700 hover:bg-slate-100 border border-transparent disabled:text-slate-400",
+    "bg-transparent text-slate-700 hover:bg-slate-100 border border-transparent disabled:bg-transparent disabled:text-slate-400",
   danger:
-    "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300 border border-transparent",
+    "bg-red-600 text-white hover:bg-red-700 border border-transparent disabled:bg-slate-200 disabled:text-slate-500",
 };
 
 export function Button({

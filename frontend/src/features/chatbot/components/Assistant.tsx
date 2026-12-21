@@ -112,7 +112,6 @@ const SUGGESTIONS: Record<string, Suggestion[]> = {
 const PROMISES: Array<{ icon: LucideIcon; text: string }> = [
   { icon: Languages, text: "English, Bangla and Banglish" },
   { icon: Lock, text: "Only records you can see" },
-  { icon: ShieldCheck, text: "Never changes your data" },
 ];
 
 function EngineChip() {
@@ -239,7 +238,7 @@ function ChatList({
                     className={`flex w-full min-w-0 items-center gap-2.5 rounded-lg py-2 pl-2.5 pr-9 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-700 ${
                       chat.id === current
                         ? "bg-white font-medium text-slate-900 shadow-sm ring-1 ring-slate-200"
-                        : "text-slate-600 hover:bg-slate-200/50 hover:text-slate-900"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                     }`}
                   >
                     <MessageSquare
@@ -328,7 +327,7 @@ function Welcome({ onPick }: { onPick: (question: string) => void }) {
               type="button"
               onClick={() => onPick(question)}
               aria-label={question}
-              className="group flex h-full w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/40 focus-visible:outline-2 focus-visible:outline-blue-700"
+              className="group flex h-full w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 text-left transition-colors hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-700"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-colors group-hover:bg-blue-100 group-hover:text-blue-700">
                 <Icon className="h-4 w-4" strokeWidth={1.75} />
@@ -628,7 +627,7 @@ export function Assistant() {
                 type="button"
                 onClick={goToLatest}
                 aria-label="Go to the latest message"
-                className="pointer-events-auto flex h-9 w-9 -translate-y-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                className="pointer-events-auto flex h-9 w-9 -translate-y-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-md transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
               >
                 <ArrowDown
                   className="h-4 w-4"
@@ -654,7 +653,7 @@ export function Assistant() {
               className={`flex items-end gap-2 rounded-2xl border bg-white py-2 pl-4 pr-2 shadow-sm transition-colors focus-within:ring-4 ${
                 error
                   ? "border-red-400 focus-within:ring-red-600/10"
-                  : "border-slate-300 focus-within:border-blue-700 focus-within:ring-blue-700/10"
+                  : "border-field focus-within:border-blue-700 focus-within:ring-blue-700/10"
               }`}
             >
               <textarea
@@ -676,10 +675,10 @@ export function Assistant() {
               <button
                 type="submit"
                 disabled={askMutation.isPending}
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed ${
                   text.trim() || askMutation.isPending
-                    ? "bg-blue-700 hover:bg-blue-800"
-                    : "bg-slate-300 hover:bg-slate-400"
+                    ? "bg-blue-700 text-white hover:bg-blue-800"
+                    : "bg-slate-200 text-slate-500 hover:bg-slate-300 hover:text-slate-900"
                 }`}
               >
                 {askMutation.isPending ? (

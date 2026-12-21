@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUp, Plus } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import { Toaster } from "@/components/ui/Toaster";
 import { DemoRequestForm } from "@/features/landing/components/DemoRequestForm";
 import { FeatureGrid } from "@/features/landing/components/FeatureGrid";
@@ -42,10 +43,8 @@ const FOOTER_GROUPS = [
   },
   {
     title: "Get started",
-    links: [
-      { href: "#demo", label: "Request a demo" },
-      { href: "/login", label: "Sign in" },
-    ],
+    // The demo button sits right above these links, so it is not listed again.
+    links: [{ href: "/login", label: "Sign in" }],
   },
 ];
 
@@ -103,28 +102,6 @@ const QUESTIONS = [
   },
 ];
 
-/** A suspension bridge beside the name. `public/landing/icon.svg` uses the same drawing. */
-function Logo() {
-  return (
-    <span className="flex items-center gap-2.5 text-2xl font-bold leading-none tracking-[-0.04em]">
-      <svg
-        viewBox="0 0 32 32"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-        className="h-8 w-8 text-brand-accent"
-      >
-        <path d="M2 22h28M9 6v20M23 6v20" />
-        <path d="M2 16Q7 14 9 7Q16 21 23 7Q25 14 30 16" />
-      </svg>
-      Bridge
-    </span>
-  );
-}
-
 function DemoLink({ className = "" }: { className?: string }) {
   return (
     <LiftLink
@@ -171,9 +148,7 @@ function Header() {
       <div
         className={`${CONTAINER} flex h-14 items-center justify-between gap-4`}
       >
-        <a href="#main" className={`rounded-lg ${FOCUS_DARK}`}>
-          <Logo />
-        </a>
+        <Logo surface="dark" />
         <nav aria-label="Page sections" className="hidden md:block">
           <ul className="flex gap-4 lg:gap-8">
             {NAV_LINKS.map((link) => (
@@ -195,7 +170,7 @@ function Header() {
           >
             Sign in
           </Link>
-          <DemoLink className="hidden h-9 border border-white/35 px-3 text-sm text-white hover:bg-white hover:text-slate-900 sm:inline-flex lg:px-4" />
+          <DemoLink className="hidden h-9 border border-white/50 px-3 text-sm text-white hover:bg-white/10 sm:inline-flex lg:px-4" />
         </div>
       </div>
     </header>
@@ -224,10 +199,10 @@ function Hero() {
           </Enter>
           <Enter delay={0.16}>
             <div className="mt-8 flex flex-wrap gap-3 sm:gap-4 lg:mt-10">
-              <DemoLink className="inline-flex h-14 bg-brand-accent px-6 text-base text-ink hover:bg-brand-sage sm:px-8" />
+              <DemoLink className="inline-flex h-14 bg-brand-accent px-6 text-base text-ink hover:bg-amber-500 sm:px-8" />
               <LiftLink
                 href="#product"
-                className={`inline-flex h-14 items-center justify-center whitespace-nowrap rounded-lg px-5 font-medium text-white inset-ring inset-ring-white/35 hover:bg-white/10 sm:px-7 ${FOCUS_DARK}`}
+                className={`inline-flex h-14 items-center justify-center whitespace-nowrap rounded-lg px-5 font-medium text-white inset-ring inset-ring-white/50 hover:bg-white/10 sm:px-7 ${FOCUS_DARK}`}
               >
                 See the product
               </LiftLink>
@@ -338,7 +313,7 @@ function Product() {
               className="w-full rounded-2xl ring-4 ring-white/10 sm:hidden"
             />
           </Reveal>
-          <figcaption className="mt-6 text-sm text-slate-400">
+          <figcaption className="mt-6 text-sm text-slate-300">
             Product screens and examples on this page show invented demo data.
           </figcaption>
         </figure>
@@ -543,14 +518,14 @@ function Footer() {
             height={260}
             className="hidden min-h-0 w-full flex-1 text-blue-400 lg:block"
           />
-          <DemoLink className="flex h-16 w-full bg-brand-accent px-8 text-lg text-ink hover:bg-brand-sage sm:w-72 lg:w-full" />
+          <DemoLink className="flex h-16 w-full bg-brand-accent px-8 text-lg text-ink hover:bg-amber-500 sm:w-72 lg:w-full" />
         </div>
       </div>
 
       <div className={CONTAINER}>
         <div className="grid gap-12 border-t border-white/15 py-12 lg:grid-cols-12 lg:gap-14 lg:py-16">
           <div className="lg:col-span-6">
-            <Logo />
+            <Logo surface="dark" />
             <p className="mt-4 max-w-xs leading-relaxed text-slate-300">
               Lead and contact management for teams that sell every day.
             </p>
@@ -584,7 +559,7 @@ function Footer() {
             href="#main"
             aria-label="Back to top"
             title="Back to top"
-            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white inset-ring inset-ring-white/35 hover:bg-white/10 ${FOCUS_DARK}`}
+            className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white inset-ring inset-ring-white/50 hover:bg-white/10 ${FOCUS_DARK}`}
           >
             <ArrowUp className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
           </LiftLink>

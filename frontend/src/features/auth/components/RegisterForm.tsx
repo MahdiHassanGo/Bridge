@@ -49,7 +49,7 @@ export function RegisterForm() {
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Create your Bridge account
+          Create your account
         </h1>
         <p className="text-sm text-slate-600">
           Start as a sales representative and collaborate with your team

@@ -35,7 +35,7 @@ export function LoginForm() {
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-          Sign in to Bridge
+          Welcome back
         </h1>
         <p className="text-sm text-slate-600">
           Enter your team account credentials to access your pipeline
@@ -67,7 +67,6 @@ export function LoginForm() {
         type="password"
         name="password"
         autoComplete="current-password"
-        placeholder="Enter your password"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
         required

@@ -1,0 +1,124 @@
+/* The sign-in and register pages. Motion only runs when the visitor has not asked for less of it. */
+
+.art {
+  background:
+    radial-gradient(
+      60% 50% at 82% 12%,
+      color-mix(in srgb, var(--bridge-accent) 34%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--bridge-cream) 46%, white),
+      color-mix(in srgb, var(--bridge-sage) 30%, white)
+    );
+}
+
+/* Soft discs behind the picture. Gradients, not blur filters, so they stay cheap to move. */
+.disc {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+.discSage {
+  composes: disc;
+  width: 30rem;
+  height: 30rem;
+  left: -9rem;
+  bottom: -10rem;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--bridge-sage) 55%, transparent),
+    transparent
+  );
+}
+
+.discCoral {
+  composes: disc;
+  width: 22rem;
+  height: 22rem;
+  right: -6rem;
+  top: 28%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--bridge-primary) 20%, transparent),
+    transparent
+  );
+}
+
+.discCream {
+  composes: disc;
+  width: 18rem;
+  height: 18rem;
+  left: 18%;
+  top: -6rem;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, white 80%, transparent),
+    transparent
+  );
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(1.5rem, -1.25rem, 0) scale(1.06);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .discSage {
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+
+  .discCoral {
+    animation: drift 11s ease-in-out -4s infinite alternate-reverse;
+  }
+
+  .discCream {
+    animation: drift 17s ease-in-out -8s infinite alternate;
+  }
+
+  /* The heading, fields and button of a form arrive one after another. */
+  .stagger form > * {
+    animation: rise 0.55s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+  }
+
+  .stagger form > *:nth-child(1) {
+    animation-delay: 0.1s;
+  }
+
+  .stagger form > *:nth-child(2) {
+    animation-delay: 0.17s;
+  }
+
+  .stagger form > *:nth-child(3) {
+    animation-delay: 0.24s;
+  }
+
+  .stagger form > *:nth-child(4) {
+    animation-delay: 0.31s;
+  }
+
+  .stagger form > *:nth-child(5) {
+    animation-delay: 0.38s;
+  }
+
+  .stagger form > *:nth-child(n + 6) {
+    animation-delay: 0.45s;
+  }
+}

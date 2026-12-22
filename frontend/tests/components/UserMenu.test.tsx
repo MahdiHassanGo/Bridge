@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +14,28 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/overview",
   useRouter: () => ({ push: vi.fn(), replace: replaceMock }),
 }));
+
+vi.mock("@/lib/socket", () => ({
+  getNotificationSocket: () => ({
+    connected: false,
+    on: vi.fn(),
+    off: vi.fn(),
+    connect: vi.fn(),
+    disconnect: vi.fn(),
+  }),
+  disconnectNotificationSocket: vi.fn(),
+}));
+
+function renderTopbar() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <Topbar />
+    </QueryClientProvider>,
+  );
+}
 
 const REP: User = {
   id: "u1",
@@ -222,7 +245,7 @@ describe("UserMenu", () => {
 describe("Topbar", () => {
   it("keeps the user's details and Sign out inside the avatar menu", async () => {
     signIn();
-    render(<Topbar />);
+    renderTopbar();
     const bar = screen.getByRole("banner");
 
     // Closed: one account control, and nothing about the user written beside it.
@@ -247,7 +270,7 @@ describe("Topbar", () => {
 
   it("signs out from the menu", async () => {
     signIn();
-    render(<Topbar />);
+    renderTopbar();
     await userEvent.click(avatar());
     await userEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
     expect(useAuthStore.getState().token).toBeNull();
@@ -255,7 +278,7 @@ describe("Topbar", () => {
   });
 
   it("shows no account control when there is no user", () => {
-    render(<Topbar />);
+    renderTopbar();
     expect(findAvatar()).toBeNull();
     expect(screen.queryByText("Sign out")).toBeNull();
   });

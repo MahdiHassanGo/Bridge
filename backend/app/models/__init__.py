@@ -6,6 +6,7 @@ from app.models.contact import Contact, ContactIdentifier, IdentifierKind
 from app.models.conversation_import import ConversationImport, ImportStatus
 from app.models.deal import Deal, DealStageHistory, LostReason, Pipeline, PipelineStage
 from app.models.lead import Lead, LeadSource, LeadStatus
+from app.models.notification import Notification
 from app.models.team import Team
 from app.models.user import User, UserRole
 
@@ -32,6 +33,7 @@ __all__ = [
     "Lead",
     "LeadSource",
     "LeadStatus",
+    "Notification",
     "Team",
     "User",
     "UserRole",

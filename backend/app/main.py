@@ -5,6 +5,7 @@ from sqlalchemy import text
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.deps import DbSession
+from app.realtime.sio import mount_socketio
 
 
 def create_app() -> FastAPI:
@@ -32,6 +33,7 @@ def create_app() -> FastAPI:
         return {"status": "ok", "database": "connected"}
 
     app.include_router(api_router, prefix=settings.API_V1_PREFIX)
+    mount_socketio(app)
     return app
 
 

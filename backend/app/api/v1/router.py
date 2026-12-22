@@ -10,6 +10,7 @@ from app.api.v1.endpoints import (
     interaction_summary,
     lead_capture,
     leads,
+    notifications,
     pipeline,
     public_leads,
 )
@@ -25,6 +26,7 @@ api_router.include_router(activities.router)
 api_router.include_router(pipeline.router)
 api_router.include_router(assistant.router)
 api_router.include_router(interaction_summary.router)
+api_router.include_router(notifications.router)
 api_router.include_router(public_leads.router)
 
 # Teammates: mount feature routers here as each module is merged into dev, e.g.:

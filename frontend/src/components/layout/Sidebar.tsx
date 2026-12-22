@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BarChart3,
+  Bell,
   TrendingDown,
   Bot,
   CalendarClock,
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { href: "/todays-plan", label: "Today's Plan", icon: Sparkles },
   { href: "/follow-ups", label: "Follow-Ups", icon: CalendarClock },
   { href: "/communications", label: "Communications", icon: MessageSquare },
+  { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/quotations", label: "Quotations", icon: FileSpreadsheet },
   { href: "/lost-deals", label: "Lost Deals", icon: TrendingDown },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },

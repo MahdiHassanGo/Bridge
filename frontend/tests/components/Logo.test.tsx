@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -69,7 +70,14 @@ describe("Logo", () => {
   });
 
   it("is in the CRM top bar for small screens", () => {
-    render(<Topbar />);
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <Topbar />
+      </QueryClientProvider>,
+    );
     expectTheSharedLogo(logos()[0]);
   });
 });

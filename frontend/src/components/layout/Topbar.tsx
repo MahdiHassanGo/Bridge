@@ -3,6 +3,7 @@
 import { Menu } from "lucide-react";
 import { UserMenu } from "@/components/layout/UserMenu";
 import { Logo } from "@/components/ui/Logo";
+import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { useUiStore } from "@/stores/ui-store";
 
 export function Topbar() {
@@ -26,8 +27,11 @@ export function Topbar() {
         </span>
       </div>
 
-      {/* The name, role and "Sign out" live in this one menu, so the bar does not repeat them. */}
-      <UserMenu />
+      {/* Notification bell + user menu live together on the right side of the bar. */}
+      <div className="flex items-center gap-2">
+        <NotificationBell />
+        <UserMenu />
+      </div>
     </header>
   );
 }

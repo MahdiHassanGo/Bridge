@@ -107,3 +107,38 @@ body {
   background-color: var(--bridge-sage);
   color: var(--bridge-ink);
 }
+
+@keyframes bridge-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.bridge-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--bridge-ink) 5%, white);
+}
+
+.bridge-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--bridge-cream) 28%, white) 45%,
+    color-mix(in srgb, var(--bridge-ink) 2%, white) 65%,
+    transparent 100%
+  );
+  animation: bridge-shimmer 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bridge-shimmer::after {
+    animation: none;
+  }
+}

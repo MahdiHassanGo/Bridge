@@ -14,6 +14,7 @@ import {
   formatRelativeTime,
   notificationTypeLabel,
   notificationTypeTone,
+  safeLinkPath,
 } from "@/features/notifications/format";
 import { useNotificationSocket } from "@/features/notifications/useNotificationSocket";
 import { useAuthStore } from "@/stores/auth-store";
@@ -95,7 +96,7 @@ export function NotificationBell() {
       {open ? (
         <div
           role="menu"
-          className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg sm:w-96"
+          className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg sm:w-96"
         >
           <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
             <div className="flex items-center gap-2">
@@ -139,6 +140,15 @@ export function NotificationBell() {
               <ul className="divide-y divide-slate-100">
                 {items.map((item) => {
                   const isUnread = item.read_at === null;
+                  const href = safeLinkPath(item.link_path);
+                  const handleRead = () => {
+                    if (isUnread) {
+                      markRead.mutate(item.id, {
+                        onError: () =>
+                          toast.error("Could not mark notification as read."),
+                      });
+                    }
+                  };
                   const content = (
                     <div
                       className={`flex flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-slate-50 ${
@@ -165,12 +175,13 @@ export function NotificationBell() {
                   );
 
                   return (
-                    <li key={item.id}>
-                      {item.link_path ? (
+                    <li key={item.id} role="none">
+                      {href ? (
                         <Link
-                          href={item.link_path}
+                          role="menuitem"
+                          href={href}
                           onClick={() => {
-                            if (isUnread) markRead.mutate(item.id);
+                            handleRead();
                             setOpen(false);
                           }}
                           className="block"
@@ -179,10 +190,9 @@ export function NotificationBell() {
                         </Link>
                       ) : (
                         <button
+                          role="menuitem"
                           type="button"
-                          onClick={() => {
-                            if (isUnread) markRead.mutate(item.id);
-                          }}
+                          onClick={handleRead}
                           className="block w-full"
                         >
                           {content}

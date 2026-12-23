@@ -17,6 +17,7 @@ import {
   formatRelativeTime,
   notificationTypeLabel,
   notificationTypeTone,
+  safeLinkPath,
 } from "@/features/notifications/format";
 import { useNotificationSocket } from "@/features/notifications/useNotificationSocket";
 import { toast } from "@/stores/toast-store";
@@ -199,6 +200,13 @@ export function NotificationsCenter() {
           <ul className="divide-y divide-slate-100">
             {items.map((item) => {
               const isUnread = item.read_at === null;
+              const href = safeLinkPath(item.link_path);
+              const handleMarkOne = () => {
+                markRead.mutate(item.id, {
+                  onError: () =>
+                    toast.error("Could not mark notification as read."),
+                });
+              };
               return (
                 <li
                   key={item.id}
@@ -223,11 +231,11 @@ export function NotificationsCenter() {
                     </div>
 
                     <p className="mt-1.5 text-sm font-medium text-slate-900">
-                      {item.link_path ? (
+                      {href ? (
                         <Link
-                          href={item.link_path}
+                          href={href}
                           onClick={() => {
-                            if (isUnread) markRead.mutate(item.id);
+                            if (isUnread) handleMarkOne();
                           }}
                           className="hover:text-blue-700 hover:underline"
                         >
@@ -253,7 +261,7 @@ export function NotificationsCenter() {
                     {isUnread ? (
                       <button
                         type="button"
-                        onClick={() => markRead.mutate(item.id)}
+                        onClick={handleMarkOne}
                         className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-blue-700"
                         aria-label="Mark as read"
                       >

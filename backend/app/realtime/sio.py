@@ -58,7 +58,10 @@ async def connect(sid: str, environ: dict[str, Any], auth: dict[str, Any] | None
 
 @sio.event
 async def disconnect(sid: str) -> None:
-    session = await sio.get_session(sid)
+    try:
+        session = await sio.get_session(sid)
+    except KeyError:
+        return
     user_id = session.get("user_id") if isinstance(session, dict) else None
     if user_id:
         await sio.leave_room(sid, user_room(user_id))
@@ -75,4 +78,5 @@ async def emit_notification(recipient_id: uuid.UUID | str, payload: dict[str, An
 
 def mount_socketio(app: FastAPI) -> None:
     """Mount the Socket.IO ASGI sub-app on `/socket.io` of the FastAPI app."""
+    sio.eio.cors_allowed_origins = get_settings().CORS_ORIGINS
     app.mount("/socket.io", socketio.ASGIApp(sio, socketio_path=""))

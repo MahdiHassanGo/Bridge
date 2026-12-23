@@ -34,6 +34,11 @@ export function notificationTypeTone(
   }
 }
 
+export function safeLinkPath(path: string | null | undefined): string | null {
+  if (!path || !path.startsWith("/") || path.startsWith("//")) return null;
+  return path;
+}
+
 export function formatRelativeTime(iso: string, nowMs = Date.now()): string {
   const diffSec = Math.max(
     0,

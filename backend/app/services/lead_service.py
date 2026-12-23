@@ -221,20 +221,7 @@ async def update_lead(
             lead.converted_at = None
 
     await sync_deal_from_lead(db, lead, changed_by=user.id)
-    notification = None
-    if new_owner.id != user.id and new_owner.id != previous_owner_id:
-        notification = await create_notification(
-            db,
-            recipient_id=new_owner.id,
-            actor_id=user.id,
-            type="lead.assigned",
-            title=f"Lead assigned: {lead.title}",
-            body=f"{user.full_name} assigned this lead to you.",
-            link_path=f"/leads/{lead.id}",
-            payload={"lead_id": str(lead.id)},
-        )
     await _commit_versioned(db)
-    await dispatch_notification(db, notification)
     return await get_lead(db, user, lead_id)
 
 

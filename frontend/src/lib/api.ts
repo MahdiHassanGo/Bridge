@@ -1,7 +1,7 @@
 import { useAuthStore } from "@/stores/auth-store";
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:8000";
+  process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/$/, "") || "http://localhost:8000";
 
 export class ApiError extends Error {
   status: number;

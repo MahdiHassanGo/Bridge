@@ -3,6 +3,7 @@ import {
   formatRelativeTime,
   notificationTypeLabel,
   notificationTypeTone,
+  safeLinkPath,
 } from "@/features/notifications/format";
 
 describe("notifications format helpers", () => {
@@ -22,5 +23,14 @@ describe("notifications format helpers", () => {
     expect(formatRelativeTime("2026-12-22T11:45:00Z", now)).toBe("15m ago");
     expect(formatRelativeTime("2026-12-22T09:00:00Z", now)).toBe("3h ago");
     expect(formatRelativeTime("2026-12-20T12:00:00Z", now)).toBe("2d ago");
+  });
+
+  it("allows only relative internal link paths", () => {
+    expect(safeLinkPath("/leads/123")).toBe("/leads/123");
+    expect(safeLinkPath("/pipeline")).toBe("/pipeline");
+    expect(safeLinkPath("//evil.example")).toBeNull();
+    expect(safeLinkPath("https://evil.example")).toBeNull();
+    expect(safeLinkPath("javascript:alert(1)")).toBeNull();
+    expect(safeLinkPath(null)).toBeNull();
   });
 });

@@ -126,3 +126,78 @@ async def test_notifications_lifecycle_and_privacy(
     assert del_resp.status_code == 204
     final_list = (await client.get("/api/v1/notifications", headers=alice_headers)).json()
     assert len(final_list["items"]) == 1
+
+
+async def test_mark_read_preserves_actor_and_triggers_on_lead_and_deal(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    from app.models.lead import LeadSource
+    from app.models.team import Team
+
+    pw = hash_password("Password123!")
+    admin = User(
+        email="admin_trig@example.com",
+        full_name="Admin User",
+        hashed_password=pw,
+        role=UserRole.ADMIN,
+    )
+    team = Team(name="Sales Team")
+    rep = User(
+        email="rep_trig@example.com",
+        full_name="Rep User",
+        hashed_password=pw,
+        role=UserRole.SALES_REP,
+        team=team,
+    )
+    source = LeadSource(code="website", label="Website", is_active=True)
+    db_session.add_all([admin, team, rep, source])
+    await db_session.commit()
+
+    admin_headers = await _login(client, "admin_trig@example.com")
+    rep_headers = await _login(client, "rep_trig@example.com")
+
+    # Creating a lead assigned to rep generates a lead.assigned notification with actor.
+    create_resp = await client.post(
+        "/api/v1/leads",
+        headers=admin_headers,
+        json={
+            "title": "Alpha Deal",
+            "owner_id": str(rep.id),
+            "source_id": source.id,
+            "contact": {"full_name": "Rahim", "phone": "01711112233"},
+        },
+    )
+    assert create_resp.status_code == 201, create_resp.text
+    lead = create_resp.json()
+
+    # Updating a lead (PATCH) must succeed without NameError.
+    patch_resp = await client.patch(
+        f"/api/v1/leads/{lead['id']}",
+        headers=admin_headers,
+        json={"version": lead["version"], "title": "Alpha Deal Updated"},
+    )
+    assert patch_resp.status_code == 200, patch_resp.text
+
+    # Marking a notification with a non-null actor as read returns serialized actor details.
+    rep_notifs = (await client.get("/api/v1/notifications", headers=rep_headers)).json()
+    assert len(rep_notifs["items"]) == 1
+    lead_notif = rep_notifs["items"][0]
+    assert lead_notif["type"] == "lead.assigned"
+    assert lead_notif["actor"]["full_name"] == "Admin User"
+
+    marked = await client.post(
+        f"/api/v1/notifications/{lead_notif['id']}/read", headers=rep_headers
+    )
+    assert marked.status_code == 200, marked.text
+    assert marked.json()["read_at"] is not None
+    assert marked.json()["actor"]["full_name"] == "Admin User"
+
+
+async def test_socketio_polling_has_single_cors_header(client: AsyncClient) -> None:
+    resp = await client.get(
+        "/socket.io/?EIO=4&transport=polling",
+        headers={"Origin": "http://localhost:3000"},
+    )
+    assert resp.status_code == 200
+    assert resp.headers.get_list("access-control-allow-origin") == ["http://localhost:3000"]
+    assert resp.headers.get_list("access-control-allow-credentials") == ["true"]

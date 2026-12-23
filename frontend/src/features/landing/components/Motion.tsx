@@ -1,7 +1,7 @@
 "use client";
 
 import type { ComponentProps, ReactNode } from "react";
-import { LazyMotion, MotionConfig } from "motion/react";
+import { LazyMotion, MotionConfig, useScroll } from "motion/react";
 import * as m from "motion/react-m";
 
 const EASE_OUT = [0.2, 0.75, 0.2, 1] as const;
@@ -153,5 +153,20 @@ export function JoiningLines({
         />
       ))}
     </svg>
+  );
+}
+
+/**
+ * A thin line that grows from left to right as the page is scrolled.
+ * It only scales, and it is hidden when motion is reduced.
+ */
+export function ScrollProgress({ className }: { className?: string }) {
+  const { scrollYProgress } = useScroll();
+  return (
+    <m.div
+      aria-hidden="true"
+      style={{ scaleX: scrollYProgress }}
+      className={`origin-left motion-reduce:hidden ${className ?? ""}`}
+    />
   );
 }

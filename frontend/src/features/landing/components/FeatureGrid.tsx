@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
 import {
   BellRing,
+  Bot,
   ChartNoAxesColumn,
   ChevronDown,
   CopyCheck,
-  FileText,
   Kanban,
   MessageSquarePlus,
   MessagesSquare,
+  ScrollText,
   Search,
   ShieldCheck,
+  TrendingDown,
   TriangleAlert,
   UserRoundCheck,
   type LucideIcon,
@@ -74,13 +76,16 @@ interface Feature {
   icon: LucideIcon;
   title: string;
   text: string;
+  /** Marks the three features that use AI. Each has more room further down the page. */
+  isAi?: boolean;
 }
 
 const CAPTURE: Feature[] = [
   {
     icon: MessageSquarePlus,
     title: "Chat-to-Lead",
-    text: "Turn a Bangla, Banglish or English chat into a lead.",
+    text: "Paste a customer chat instead of typing the lead by hand.",
+    isAi: true,
   },
   {
     icon: CopyCheck,
@@ -91,6 +96,11 @@ const CAPTURE: Feature[] = [
     icon: UserRoundCheck,
     title: "Assign an owner",
     text: "Team heads and admins can hand a lead to the right person.",
+  },
+  {
+    icon: BellRing,
+    title: "Instant notifications",
+    text: "The new owner is told the moment a lead is assigned to them.",
   },
 ];
 
@@ -106,9 +116,10 @@ const MANAGE: Feature[] = [
     text: "Calls, meetings, emails, messages and notes stay with the lead.",
   },
   {
-    icon: BellRing,
-    title: "Follow-up reminders",
-    text: "Remember the next call before a lead goes quiet.",
+    icon: ScrollText,
+    title: "Story So Far",
+    text: "Read a short summary of a customer's history before you take over.",
+    isAi: true,
   },
   {
     icon: ShieldCheck,
@@ -119,24 +130,30 @@ const MANAGE: Feature[] = [
 
 const CLOSE: Feature[] = [
   {
+    icon: Kanban,
+    title: "Visual sales pipeline",
+    text: "Drag each deal from one stage to the next on a board.",
+  },
+  {
+    icon: TrendingDown,
+    title: "Lost deal analysis",
+    text: "Record why a deal was lost and see which reasons come up most.",
+  },
+  {
     icon: ChartNoAxesColumn,
     title: "Compare lead sources",
     text: "One report shows how many leads each source brought and how many converted.",
   },
   {
-    icon: Kanban,
-    title: "Visual sales pipeline",
-    text: "Follow each deal from first contact to won or lost.",
-  },
-  {
-    icon: FileText,
-    title: "Quotations",
-    text: "Prepare a quote with products and discounts.",
+    icon: Bot,
+    title: "CRM Assistant",
+    text: "Ask a question about your sales in your own words.",
+    isAi: true,
   },
 ];
 
 /**
- * Ten features in three rows, one for each job. Each row has one drawing, and it only shows
+ * Twelve features in three rows, one for each job. Each row has one drawing, and it only shows
  * screens that exist in the product.
  */
 export function FeatureGrid() {
@@ -171,7 +188,7 @@ function Group({ title, features, isFlipped = false, children }: GroupProps) {
       >
         <h3 className="text-3xl font-semibold tracking-tight">{title}</h3>
         <ul className="mt-5 divide-y divide-slate-200 border-t border-slate-200">
-          {features.map(({ icon: Icon, title: name, text }) => (
+          {features.map(({ icon: Icon, title: name, text, isAi }) => (
             <li key={name} className="flex gap-4 py-5 last:pb-0">
               <Icon
                 className="mt-0.5 h-6 w-6 shrink-0 text-blue-700"
@@ -179,7 +196,16 @@ function Group({ title, features, isFlipped = false, children }: GroupProps) {
                 aria-hidden="true"
               />
               <div>
-                <h4 className="text-lg font-semibold tracking-tight">{name}</h4>
+                <div className="flex items-center gap-2.5">
+                  <h4 className="text-lg font-semibold tracking-tight">
+                    {name}
+                  </h4>
+                  {isAi ? (
+                    <span className="rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-mono text-xs font-semibold text-blue-800">
+                      AI
+                    </span>
+                  ) : null}
+                </div>
                 <p className="mt-1 text-pretty leading-relaxed text-slate-600">
                   {text}
                 </p>

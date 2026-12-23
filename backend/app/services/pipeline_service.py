@@ -40,6 +40,7 @@ from app.schemas.pipeline import (
     UpdateDealRequest,
 )
 from app.services import deal_service
+from app.services.notification_service import create_notification, dispatch_notification
 
 POSITION_STEP = 1000.0
 POSITION_EPSILON = 1e-6
@@ -919,7 +920,20 @@ async def move_deal(
         deal.kanban_position = max_pos + POSITION_STEP if max_pos is not None else POSITION_STEP
 
     await _rebalance_stage_if_needed(db, deal.pipeline_id, target_stage.id, deal)
+    notification = None
+    if stage_changed and deal.owner_id is not None and deal.owner_id != user.id:
+        notification = await create_notification(
+            db,
+            recipient_id=deal.owner_id,
+            actor_id=user.id,
+            type="deal.stage_changed",
+            title=f"Deal moved to {target_stage.name}: {deal.title}",
+            body=f"{user.full_name} moved this deal to {target_stage.name}.",
+            link_path="/pipeline",
+            payload={"deal_id": str(deal.id), "stage_id": str(target_stage.id)},
+        )
     await deal_service.commit(db)
+    await dispatch_notification(db, notification)
     return await _fetch_deal_card(db, user, deal.id)
 
 

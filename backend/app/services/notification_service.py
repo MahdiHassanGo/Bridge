@@ -141,7 +141,15 @@ async def mark_as_read(db: AsyncSession, user: User, notification_id: uuid.UUID)
     if notification.read_at is None:
         notification.read_at = utcnow()
         await db.commit()
-        await db.refresh(notification)
+        refreshed = (
+            await db.execute(
+                select(Notification)
+                .where(Notification.id == notification_id, Notification.recipient_id == user.id)
+                .options(joinedload(Notification.actor))
+            )
+        ).unique().scalar_one_or_none()
+        if refreshed is not None:
+            return refreshed
     return notification
 
 

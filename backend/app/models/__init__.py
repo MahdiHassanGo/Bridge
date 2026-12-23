@@ -4,6 +4,15 @@ from app.models.ai_chat import AiChatMessage, AiChatSession, ChatRole
 from app.models.company import Company
 from app.models.contact import Contact, ContactIdentifier, IdentifierKind
 from app.models.conversation_import import ConversationImport, ImportStatus
+from app.models.daily_plan import (
+    DailyPlan,
+    DailyPlanItem,
+    PlanActionType,
+    PlanEngine,
+    PlanItemStatus,
+    PlanPriorityBand,
+    PlanStatus,
+)
 from app.models.deal import Deal, DealStageHistory, LostReason, Pipeline, PipelineStage
 from app.models.lead import Lead, LeadSource, LeadStatus
 from app.models.notification import Notification
@@ -23,6 +32,8 @@ __all__ = [
     "Contact",
     "ContactIdentifier",
     "ConversationImport",
+    "DailyPlan",
+    "DailyPlanItem",
     "IdentifierKind",
     "ImportStatus",
     "Deal",
@@ -30,6 +41,11 @@ __all__ = [
     "LostReason",
     "Pipeline",
     "PipelineStage",
+    "PlanActionType",
+    "PlanEngine",
+    "PlanItemStatus",
+    "PlanPriorityBand",
+    "PlanStatus",
     "Lead",
     "LeadSource",
     "LeadStatus",

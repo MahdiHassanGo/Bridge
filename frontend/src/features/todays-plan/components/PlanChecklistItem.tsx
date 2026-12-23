@@ -124,17 +124,19 @@ function mailtoHref(
 export function PlanChecklistItem({
   item,
   index = 0,
+  feedbackPending = false,
   onStatusChange,
   onFeedback,
 }: {
   item: DailyPlanItem;
   index?: number;
+  feedbackPending?: boolean;
   onStatusChange: (
     item: DailyPlanItem,
     status: PlanItemStatus,
     snoozedUntil?: string | null,
   ) => void;
-  onFeedback: (itemId: string, feedback: -1 | 1) => void;
+  onFeedback: (itemId: string, feedback: -1 | 1 | null) => void;
 }) {
   const [draftOpen, setDraftOpen] = useState(false);
   const [snoozeOpen, setSnoozeOpen] = useState(false);
@@ -431,10 +433,11 @@ export function PlanChecklistItem({
 
               <button
                 type="button"
-                onClick={() => onFeedback(item.id, 1)}
+                disabled={feedbackPending}
+                onClick={() => onFeedback(item.id, item.feedback === 1 ? null : 1)}
                 aria-label="Helpful suggestion"
                 aria-pressed={item.feedback === 1}
-                className={`rounded-lg p-1.5 transition-colors ${
+                className={`rounded-lg p-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                   item.feedback === 1
                     ? "bg-emerald-50 text-emerald-700"
                     : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"
@@ -444,10 +447,11 @@ export function PlanChecklistItem({
               </button>
               <button
                 type="button"
-                onClick={() => onFeedback(item.id, -1)}
+                disabled={feedbackPending}
+                onClick={() => onFeedback(item.id, item.feedback === -1 ? null : -1)}
                 aria-label="Not helpful suggestion"
                 aria-pressed={item.feedback === -1}
-                className={`rounded-lg p-1.5 transition-colors ${
+                className={`rounded-lg p-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                   item.feedback === -1
                     ? "bg-amber-50 text-amber-700"
                     : "text-slate-400 hover:bg-slate-100 hover:text-slate-700"

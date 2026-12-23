@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import {
   AlertCircle,
@@ -87,6 +87,7 @@ export function TodaysPlanView() {
   const [showAll, setShowAll] = useState(false);
   const [completedOpen, setCompletedOpen] = useState(false);
   const [logPromptItem, setLogPromptItem] = useState<DailyPlanItem | null>(null);
+  const feedbackInFlightRef = useRef(false);
 
   useEffect(() => {
     if (!logPromptItem) return;
@@ -157,15 +158,22 @@ export function TodaysPlanView() {
     );
   }
 
-  function handleFeedback(itemId: string, feedback: -1 | 1) {
+  function handleFeedback(itemId: string, feedback: -1 | 1 | null) {
+    if (feedbackInFlightRef.current || submitFeedback.isPending) return;
+    feedbackInFlightRef.current = true;
     submitFeedback.mutate(
       { itemId, feedback },
       {
+        onSettled: () => {
+          feedbackInFlightRef.current = false;
+        },
         onSuccess: () => {
           toast.success(
-            feedback === 1
-              ? "Thanks — we'll prioritize similar items."
-              : "Got it — we'll tune future suggestions.",
+            feedback === null
+              ? "Feedback removed."
+              : feedback === 1
+                ? "Thanks — we'll prioritize similar items."
+                : "Got it — we'll tune future suggestions.",
           );
         },
         onError: () => {
@@ -470,6 +478,10 @@ export function TodaysPlanView() {
                         key={item.id}
                         item={item}
                         index={idx}
+                        feedbackPending={
+                          submitFeedback.isPending &&
+                          submitFeedback.variables?.itemId === item.id
+                        }
                         onStatusChange={handleStatusChange}
                         onFeedback={handleFeedback}
                       />
@@ -531,6 +543,10 @@ export function TodaysPlanView() {
                       key={item.id}
                       item={item}
                       index={idx}
+                      feedbackPending={
+                        submitFeedback.isPending &&
+                        submitFeedback.variables?.itemId === item.id
+                      }
                       onStatusChange={handleStatusChange}
                       onFeedback={handleFeedback}
                     />

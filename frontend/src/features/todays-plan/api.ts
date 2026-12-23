@@ -129,7 +129,7 @@ export function useSubmitPlanFeedback() {
   return useMutation({
     mutationFn: (vars: {
       itemId: string;
-      feedback: -1 | 1;
+      feedback: -1 | 1 | null;
       feedback_note?: string;
     }) =>
       apiFetch<DailyPlan>(

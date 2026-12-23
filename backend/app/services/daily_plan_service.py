@@ -875,6 +875,6 @@ async def submit_plan_item_feedback(
     _, tz_label = user_today(user)
 
     item.feedback = payload.feedback
-    item.feedback_note = payload.feedback_note
+    item.feedback_note = None if payload.feedback is None else payload.feedback_note
     await db.commit()
     return await _build_plan_read(db, plan, timezone_label=tz_label)

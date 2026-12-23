@@ -92,5 +92,5 @@ class PlanItemUpdateRequest(BaseModel):
 
 
 class PlanItemFeedbackRequest(BaseModel):
-    feedback: Literal[-1, 1]
+    feedback: Literal[-1, 1] | None = None
     feedback_note: str | None = Field(default=None, max_length=300)

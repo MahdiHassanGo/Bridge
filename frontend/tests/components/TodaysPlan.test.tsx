@@ -234,4 +234,55 @@ describe("TodaysPlanView", () => {
     expect(screen.queryByText("Action item 1")).not.toBeInTheDocument();
     expect(screen.getByText("Action item 3")).toBeInTheDocument();
   });
+
+  it("toggles feedback off to null and ignores rapid repeat clicks", async () => {
+    const item = makeItem(1, { feedback: 1 });
+    let resolveFeedback!: (value: DailyPlan) => void;
+    const pendingPromise = new Promise<DailyPlan>((resolve) => {
+      resolveFeedback = resolve;
+    });
+
+    mockApiFetch.mockImplementation((path: string, opts?: { method?: string }) => {
+      if (path === "/api/v1/todays-plan") return Promise.resolve(makePlan([item]));
+      if (
+        path === "/api/v1/todays-plan/items/item-1/feedback" &&
+        opts?.method === "POST"
+      ) {
+        return pendingPromise;
+      }
+      return Promise.resolve({});
+    });
+
+    renderView();
+
+    const upBtn = await screen.findByRole("button", {
+      name: "Helpful suggestion",
+    });
+    expect(upBtn).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(upBtn);
+    fireEvent.click(upBtn);
+
+    await waitFor(() => {
+      expect(mockApiFetch).toHaveBeenCalledWith(
+        "/api/v1/todays-plan/items/item-1/feedback",
+        expect.objectContaining({
+          method: "POST",
+          body: { feedback: null, feedback_note: null },
+        }),
+      );
+    });
+
+    const feedbackCalls = mockApiFetch.mock.calls.filter(
+      (call) => call[0] === "/api/v1/todays-plan/items/item-1/feedback",
+    );
+    expect(feedbackCalls).toHaveLength(1);
+    expect(upBtn).toBeDisabled();
+
+    resolveFeedback(makePlan([{ ...item, feedback: null }]));
+    await waitFor(() => {
+      expect(upBtn).not.toBeDisabled();
+      expect(upBtn).toHaveAttribute("aria-pressed", "false");
+    });
+  });
 });

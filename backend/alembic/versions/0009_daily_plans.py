@@ -24,9 +24,7 @@ depends_on: str | Sequence[str] | None = None
 def upgrade() -> None:
     op.create_table(
         "daily_plans",
-        sa.Column(
-            "id", sa.Uuid(as_uuid=True), nullable=False, server_default=sa.text("uuidv7()")
-        ),
+        sa.Column("id", sa.Uuid(as_uuid=True), nullable=False, server_default=sa.text("uuidv7()")),
         sa.Column("user_id", sa.Uuid(as_uuid=True), nullable=False),
         sa.Column("plan_date", sa.Date(), nullable=False),
         sa.Column("status", sa.String(length=12), nullable=False, server_default="ready"),
@@ -59,9 +57,7 @@ def upgrade() -> None:
 
     op.create_table(
         "daily_plan_items",
-        sa.Column(
-            "id", sa.Uuid(as_uuid=True), nullable=False, server_default=sa.text("uuidv7()")
-        ),
+        sa.Column("id", sa.Uuid(as_uuid=True), nullable=False, server_default=sa.text("uuidv7()")),
         sa.Column("plan_id", sa.Uuid(as_uuid=True), nullable=False),
         sa.Column("rank", sa.SmallInteger(), nullable=False),
         sa.Column("priority_band", sa.String(length=8), nullable=False),

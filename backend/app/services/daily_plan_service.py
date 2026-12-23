@@ -103,7 +103,9 @@ def _value_bonus(amount: Decimal | None) -> int:
     return 0
 
 
-def _preferred_action_for_contact(contact: Contact | None, *, fallback: ActionType = "call") -> ActionType:
+def _preferred_action_for_contact(
+    contact: Contact | None, *, fallback: ActionType = "call"
+) -> ActionType:
     if contact is None:
         return fallback
     if contact.primary_phone_e164:
@@ -249,7 +251,9 @@ async def collect_candidates(
 
         last_act = latest_by_deal.get(deal.id)
         days_in_stage = _days_since(deal.stage_entered_at, now) or 0
-        days_idle = _days_since(last_act.occurred_at if last_act else deal.stage_entered_at, now) or 0
+        days_idle = (
+            _days_since(last_act.occurred_at if last_act else deal.stage_entered_at, now) or 0
+        )
         days_until_close = (
             (deal.expected_close_date - plan_date).days if deal.expected_close_date else None
         )
@@ -275,9 +279,7 @@ async def collect_candidates(
             signal_kind = "rotting_deal"
             base_score = 85 + min(8, days_in_stage - stage.rotting_days)
             default_action = _preferred_action_for_contact(contact, fallback="call")
-            facts_parts.append(
-                f"stalled for {days_in_stage} days (limit {stage.rotting_days}d)"
-            )
+            facts_parts.append(f"stalled for {days_in_stage} days (limit {stage.rotting_days}d)")
         elif days_until_close is not None and days_until_close <= 7:
             signal_kind = "closing_soon"
             base_score = 82 + (6 if days_until_close <= 0 else max(0, 5 - days_until_close))
@@ -366,7 +368,9 @@ async def collect_candidates(
             base_score = 72 + min(6, days_idle)
             default_action = _preferred_action_for_contact(contact, fallback="whatsapp")
             facts_parts.append(
-                "new lead created today" if days_idle == 0 else f"waiting {days_idle}d for first touch"
+                "new lead created today"
+                if days_idle == 0
+                else f"waiting {days_idle}d for first touch"
             )
         elif lead.score_band == "warm" and (last_touch is None or days_idle >= 4):
             signal_kind = "warm_followup"
@@ -443,7 +447,9 @@ async def collect_candidates(
             )
         )
 
-    scored.sort(key=lambda item: (-item.candidate.priority_score, item.candidate.entity_label.lower()))
+    scored.sort(
+        key=lambda item: (-item.candidate.priority_score, item.candidate.entity_label.lower())
+    )
     return scored[:limit]
 
 
@@ -471,9 +477,7 @@ async def _build_plan_read(
     timezone_label: str,
 ) -> DailyPlanRead:
     items_stmt = (
-        select(DailyPlanItem)
-        .where(DailyPlanItem.plan_id == plan.id)
-        .order_by(DailyPlanItem.rank)
+        select(DailyPlanItem).where(DailyPlanItem.plan_id == plan.id).order_by(DailyPlanItem.rank)
     )
     items = list((await db.execute(items_stmt)).scalars().all())
 
@@ -506,8 +510,14 @@ async def _build_plan_read(
     imports_map: dict[uuid.UUID, ConversationImport] = {}
     if import_ids:
         rows = (
-            await db.execute(select(ConversationImport).where(ConversationImport.id.in_(import_ids)))
-        ).scalars().all()
+            (
+                await db.execute(
+                    select(ConversationImport).where(ConversationImport.id.in_(import_ids))
+                )
+            )
+            .scalars()
+            .all()
+        )
         imports_map = {row.id: row for row in rows}
 
     read_items: list[DailyPlanItemRead] = []
@@ -807,7 +817,9 @@ async def regenerate_todays_plan(
     return await _build_plan_read(db, plan, timezone_label=tz_label)
 
 
-async def _get_owned_item(db: AsyncSession, user: User, item_id: uuid.UUID) -> tuple[DailyPlanItem, DailyPlan]:
+async def _get_owned_item(
+    db: AsyncSession, user: User, item_id: uuid.UUID
+) -> tuple[DailyPlanItem, DailyPlan]:
     stmt = (
         select(DailyPlanItem, DailyPlan)
         .join(DailyPlan, DailyPlan.id == DailyPlanItem.plan_id)

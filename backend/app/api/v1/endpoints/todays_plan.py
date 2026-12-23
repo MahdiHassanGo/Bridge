@@ -1,5 +1,6 @@
 import uuid
 from datetime import date
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,12 +23,15 @@ from app.services.daily_plan_service import (
 
 router = APIRouter(prefix="/todays-plan", tags=["todays-plan"])
 
+CurrentUser = Annotated[User, Depends(get_current_user)]
+DbSession = Annotated[AsyncSession, Depends(get_db)]
+
 
 @router.get("", response_model=DailyPlanRead)
 async def read_todays_plan(
-    plan_date: date | None = Query(default=None),
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    current_user: CurrentUser,
+    db: DbSession,
+    plan_date: Annotated[date | None, Query()] = None,
 ) -> DailyPlanRead:
     """Return the signed-in employee's prioritized daily checklist (auto-creates for today)."""
     return await get_or_create_todays_plan(db, current_user, plan_date=plan_date)
@@ -35,9 +39,9 @@ async def read_todays_plan(
 
 @router.post("/regenerate", response_model=DailyPlanRead)
 async def regenerate_plan(
+    current_user: CurrentUser,
+    db: DbSession,
     payload: PlanRegenerateRequest | None = None,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
 ) -> DailyPlanRead:
     """Refresh today's checklist with latest CRM signals, preserving acted items by default."""
     opts = payload or PlanRegenerateRequest()
@@ -53,8 +57,8 @@ async def regenerate_plan(
 async def update_item_status(
     item_id: uuid.UUID,
     payload: PlanItemUpdateRequest,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    current_user: CurrentUser,
+    db: DbSession,
 ) -> DailyPlanRead:
     """Toggle a checklist item to done, pending, snoozed, or dismissed."""
     return await update_plan_item_status(db, current_user, item_id, payload)
@@ -64,8 +68,8 @@ async def update_item_status(
 async def submit_item_feedback(
     item_id: uuid.UUID,
     payload: PlanItemFeedbackRequest,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
+    current_user: CurrentUser,
+    db: DbSession,
 ) -> DailyPlanRead:
     """Record thumbs-up/down feedback to nudge future Today's Plan ranking."""
     return await submit_plan_item_feedback(db, current_user, item_id, payload)

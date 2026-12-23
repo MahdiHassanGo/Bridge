@@ -250,9 +250,7 @@ def _has_invented_contact_info(text: str | None) -> bool:
     return bool(_PHONE_RE.search(text) or _EMAIL_RE.search(text))
 
 
-def _sanitize_and_merge(
-    raw: AIPlanResponse, candidates: list[PlanCandidate]
-) -> AIPlanResponse:
+def _sanitize_and_merge(raw: AIPlanResponse, candidates: list[PlanCandidate]) -> AIPlanResponse:
     """Drop unknown IDs or hallucinated contact info; fill missing candidates with rules."""
     by_id = {c.candidate_id: c for c in candidates}
     accepted: dict[str, AIPlanSuggestion] = {}
@@ -275,7 +273,9 @@ def _sanitize_and_merge(
         )
 
     merged = [accepted.get(c.candidate_id) or rules_suggestion_for(c) for c in candidates]
-    summary = raw.summary if not _has_invented_contact_info(raw.summary) else _rule_summary(candidates)
+    summary = (
+        raw.summary if not _has_invented_contact_info(raw.summary) else _rule_summary(candidates)
+    )
     return AIPlanResponse(summary=summary, items=merged)
 
 
@@ -289,7 +289,15 @@ async def gemini_plan(candidates: list[PlanCandidate]) -> AIPlanResponse:
     body = {
         "systemInstruction": {"parts": [{"text": INSTRUCTIONS}]},
         "contents": [
-            {"parts": [{"text": json.dumps({"candidates": _serialize_candidates(candidates)}, ensure_ascii=False)}]}
+            {
+                "parts": [
+                    {
+                        "text": json.dumps(
+                            {"candidates": _serialize_candidates(candidates)}, ensure_ascii=False
+                        )
+                    }
+                ]
+            }
         ],
         "generationConfig": {
             "maxOutputTokens": 4096,

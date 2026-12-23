@@ -2,7 +2,11 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { CalendarDays, Phone, StickyNote } from "lucide-react";
-import { useMotionValueEvent, useScroll } from "motion/react";
+import {
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+} from "motion/react";
 import * as m from "motion/react-m";
 
 const STEPS = [
@@ -37,7 +41,10 @@ const TIMELINE = [
   { icon: StickyNote, type: "Note", text: "Prefers a south-facing balcony" },
 ];
 
-/** Four steps that follow one lead. On wide screens the lead card fills in as the reader scrolls. */
+/**
+ * Four steps that follow one lead. On wide screens the lead card fills in as the reader scrolls.
+ * With reduced motion the finished card is shown from the start.
+ */
 export function LeadJourney() {
   const listRef = useRef<HTMLOListElement>(null);
   // The finished card is the starting state, so the page is complete without JavaScript.
@@ -48,7 +55,10 @@ export function LeadJourney() {
     target: listRef,
     offset: ["start center", "end center"],
   });
+  // With reduced motion the card stays finished, so nothing changes while the reader scrolls.
+  const isStill = useReducedMotion();
   useMotionValueEvent(scrollYProgress, "change", (progress) => {
+    if (isStill) return;
     setActive(Math.min(LAST_STEP, Math.floor(progress * STEPS.length)));
   });
 
@@ -61,7 +71,7 @@ export function LeadJourney() {
         >
           <m.span
             style={{ scaleY: scrollYProgress }}
-            className="block h-full origin-top bg-blue-700"
+            className="block h-full origin-top bg-blue-700 motion-reduce:transform-none!"
           />
         </li>
         {STEPS.map((step, index) => {

@@ -1,12 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUp, Plus } from "lucide-react";
+import { ArrowRight, ArrowUp, Plus } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Toaster } from "@/components/ui/Toaster";
 import {
   FooterAccountLink,
   HeaderAccount,
 } from "@/features/landing/components/AccountLinks";
+import {
+  AssistantSection,
+  ChatToLeadSection,
+} from "@/features/landing/components/AiSections";
 import { DemoRequestForm } from "@/features/landing/components/DemoRequestForm";
 import { FeatureGrid } from "@/features/landing/components/FeatureGrid";
 import { HeroScene } from "@/features/landing/components/HeroScene";
@@ -18,20 +22,26 @@ import {
   MotionRoot,
   Reveal,
   RevealItem,
+  ScrollProgress,
 } from "@/features/landing/components/Motion";
+import { PipelineSection } from "@/features/landing/components/PipelineSection";
+import { SectionNav } from "@/features/landing/components/SectionNav";
+import {
+  CONTAINER,
+  Eyebrow,
+  FOCUS,
+  FOCUS_DARK,
+  HEADING,
+  SUBHEADING,
+} from "@/features/landing/components/ui";
 import { LANDING_IMAGES } from "@/features/landing/images";
 
-const CONTAINER = "mx-auto w-full max-w-7xl px-5 sm:px-8";
-const FOCUS =
-  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700";
-const FOCUS_DARK =
-  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
 const FOOTER_LINK = `inline-flex min-h-11 items-center rounded text-slate-300 underline-offset-4 hover:text-white hover:underline lg:min-h-9 ${FOCUS_DARK}`;
-const HEADING =
-  "text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.03em] sm:text-5xl";
 
+// Each link names a section in <main>. A section points back at its link with `data-nav`.
 const NAV_LINKS = [
   { href: "#features", label: "Features" },
+  { href: "#ai", label: "AI" },
   { href: "#product", label: "Product" },
   { href: "#how-it-works", label: "How it works" },
 ];
@@ -48,7 +58,9 @@ const FOOTER_GROUPS: { title: string; links: FooterLink[] }[] = [
     title: "Explore",
     links: [
       { href: "#features", label: "Features" },
+      { href: "#ai", label: "AI" },
       { href: "#product", label: "Product" },
+      { href: "#pipeline", label: "Pipeline" },
       { href: "#how-it-works", label: "How it works" },
       { href: "#questions", label: "FAQ" },
     ],
@@ -95,7 +107,17 @@ const QUESTIONS = [
   {
     question: "What can I use today?",
     answer:
-      "Leads and contacts, communication history, sales analytics, and access by role. The other features on this page are not ready to use yet.",
+      "Leads and contacts, Chat-to-Lead, the sales pipeline, communication history, notifications, lost deal analysis, sales analytics, the CRM Assistant, Story So Far and access by role. Everything shown on this page is in the product now.",
+  },
+  {
+    question: "Which AI does Bridge use?",
+    answer:
+      "Google Gemini, when it is switched on, with OpenRouter as an optional backup. If neither is switched on, or they cannot answer, built-in rules on the Bridge server do the reading instead.",
+  },
+  {
+    question: "Is a pasted chat sent outside Bridge?",
+    answer:
+      "Only when an AI service is switched on. Chat-to-Lead says on the screen, before you press Read chat, when the text goes to Google Gemini. With the built-in rules alone, the chat is not sent to any outside service.",
   },
   {
     question: "Does it work with Bangladeshi phone numbers?",
@@ -138,10 +160,14 @@ export function LandingPage() {
         </a>
         <Header />
         <main id="main" tabIndex={-1} className="scroll-mt-14 outline-none">
+          {/* Eleven sections. The header links and the tests follow this list. */}
           <Hero />
           <Features />
           <Problem />
+          <ChatToLeadSection />
+          <AssistantSection />
           <Product />
+          <PipelineSection />
           <Access />
           <HowItWorks />
           <Demo />
@@ -161,20 +187,10 @@ function Header() {
         className={`${CONTAINER} flex h-14 items-center justify-between gap-4`}
       >
         <Logo surface="dark" />
-        <nav aria-label="Page sections" className="hidden md:block">
-          <ul className="flex gap-4 lg:gap-8">
-            {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  className={`rounded text-sm font-medium text-slate-200 hover:text-white ${FOCUS_DARK}`}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <SectionNav
+          links={NAV_LINKS}
+          linkClassName={`rounded text-sm font-medium text-slate-200 hover:text-white ${FOCUS_DARK}`}
+        />
         <div className="flex items-center gap-5">
           <HeaderAccount
             linkClassName={`whitespace-nowrap rounded py-2 text-sm font-medium text-slate-200 hover:text-white ${FOCUS_DARK}`}
@@ -182,18 +198,29 @@ function Header() {
           <DemoLink className="hidden h-9 border border-white/50 px-3 text-sm text-white hover:bg-white/10 sm:inline-flex lg:px-4" />
         </div>
       </div>
+      <ScrollProgress className="absolute inset-x-0 bottom-0 h-0.5 bg-brand-accent" />
     </header>
   );
 }
 
 function Hero() {
   return (
-    <section className="relative overflow-hidden bg-inverse text-white">
+    <section id="top" className="relative overflow-hidden bg-inverse text-white">
       <div
         className={`${CONTAINER} lg:flex lg:min-h-[clamp(40rem,100svh,56rem)] lg:items-center lg:pb-24`}
       >
         <div className="relative z-10 pt-12 sm:pt-16 lg:max-w-[25rem] lg:pt-0 xl:max-w-[31rem]">
           <Enter>
+            <a
+              href="#ai"
+              className={`mb-7 inline-flex min-h-11 items-center gap-3 rounded-full border border-white/25 bg-white/5 py-1.5 pl-1.5 pr-4 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white ${FOCUS_DARK}`}
+            >
+              <span className="rounded-full bg-brand-accent px-2.5 py-1 font-mono text-xs font-semibold text-ink">
+                AI
+              </span>{" "}
+              reads Bangla, Banglish and English
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </a>
             {/* Two lines on small screens. Three beside the scene, where the column is narrow. */}
             <h1 className="text-[clamp(2.375rem,12.2vw,3rem)] font-semibold leading-none tracking-[-0.045em] sm:text-7xl lg:text-[5rem] xl:text-[6.25rem] xl:leading-[0.96]">
               Give <span className="lg:block">every lead </span>
@@ -234,10 +261,12 @@ function Features() {
   return (
     <section
       id="features"
+      data-nav="#features"
       className="relative z-10 -mt-10 scroll-mt-14 rounded-t-[2.5rem] bg-white lg:-mt-16 lg:rounded-t-[4rem]"
     >
       <div className={`${CONTAINER} pb-12 pt-20 lg:pb-16 lg:pt-28`}>
         <Reveal>
+          <Eyebrow>Features</Eyebrow>
           <h2 className={`${HEADING} max-w-2xl`}>
             One place to capture, manage and close leads
           </h2>
@@ -251,9 +280,10 @@ function Features() {
 function Problem() {
   const { problem } = LANDING_IMAGES;
   return (
-    <section>
+    <section id="problem" className="scroll-mt-14">
       <div className={`${CONTAINER} pb-20 pt-12 lg:pb-32 lg:pt-16`}>
         <Reveal>
+          <Eyebrow>The problem</Eyebrow>
           <h2 className={HEADING}>
             Good leads rarely say no.{" "}
             <span className="block text-blue-700">They get forgotten.</span>
@@ -295,11 +325,15 @@ function Product() {
   return (
     <section
       id="product"
+      data-nav="#product"
       className="scroll-mt-14 overflow-hidden bg-inverse py-20 text-white lg:py-32"
     >
       <div className={CONTAINER}>
         <Reveal className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-20">
-          <h2 className={HEADING}>One list the whole team can trust</h2>
+          <div>
+            <Eyebrow surface="dark">Product</Eyebrow>
+            <h2 className={HEADING}>One list the whole team can trust</h2>
+          </div>
           <p className="max-w-xl text-lg leading-relaxed text-slate-300">
             Search by name, phone, email or company. Filter by status, source or
             owner. Open a lead to see what the customer wants and what was said
@@ -329,7 +363,7 @@ function Product() {
 
         <div className="mt-24 grid gap-x-20 gap-y-20 lg:mt-32 lg:grid-cols-2">
           <Reveal>
-            <h3 className="text-balance text-3xl font-semibold tracking-tight">
+            <h3 className={SUBHEADING}>
               However you type it, it is the same customer
             </h3>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-slate-300">
@@ -340,7 +374,7 @@ function Product() {
             <PhoneMatch />
           </Reveal>
           <Reveal delay={0.08}>
-            <h3 className="text-balance text-3xl font-semibold tracking-tight">
+            <h3 className={SUBHEADING}>
               Know which source brings real buyers
             </h3>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-slate-300">
@@ -388,9 +422,14 @@ function PhoneMatch() {
 function Access() {
   const { team } = LANDING_IMAGES;
   return (
-    <section className={`${CONTAINER} py-20 lg:py-32`}>
+    <section
+      id="access"
+      data-nav="#product"
+      className={`${CONTAINER} scroll-mt-14 py-20 lg:py-32`}
+    >
       <div className="grid items-center gap-x-20 gap-y-20 lg:grid-cols-2">
         <Reveal>
+          <Eyebrow>Access by role</Eyebrow>
           <h2 className={HEADING}>People see what they should</h2>
           <dl className="mt-10 divide-y divide-slate-200 border-y border-slate-200">
             {ROLES.map((item) => (
@@ -434,9 +473,14 @@ function Access() {
 
 function HowItWorks() {
   return (
-    <section id="how-it-works" className="scroll-mt-14 bg-blue-50">
+    <section
+      id="how-it-works"
+      data-nav="#how-it-works"
+      className="scroll-mt-14 bg-blue-50"
+    >
       <div className={`${CONTAINER} py-20 lg:py-28`}>
         <Reveal>
+          <Eyebrow>How it works</Eyebrow>
           <h2 className={`${HEADING} max-w-2xl`}>
             From first message to a clear result
           </h2>
@@ -455,6 +499,7 @@ function Demo() {
         className={`${CONTAINER} grid gap-12 py-20 lg:grid-cols-2 lg:gap-20 lg:py-28`}
       >
         <div className="flex flex-col">
+          <Eyebrow surface="brand">Demo</Eyebrow>
           <h2 className={HEADING}>See Bridge with your own sales in mind</h2>
           <p className="mt-6 max-w-lg text-lg leading-relaxed">
             Tell us how your team handles leads now. A demo can follow one of
@@ -484,7 +529,10 @@ function Questions() {
       id="questions"
       className={`${CONTAINER} grid scroll-mt-14 gap-10 py-20 lg:grid-cols-12 lg:gap-14 lg:py-28`}
     >
-      <h2 className={`${HEADING} lg:col-span-4`}>Common questions</h2>
+      <div className="lg:col-span-4">
+        <Eyebrow>FAQ</Eyebrow>
+        <h2 className={HEADING}>Common questions</h2>
+      </div>
       <div className="divide-y divide-slate-200 border-y border-slate-200 lg:col-span-8">
         {QUESTIONS.map((item) => (
           <details key={item.question} className="group">

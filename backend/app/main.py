@@ -1,11 +1,28 @@
+from typing import Any
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.deps import DbSession
 from app.realtime.sio import mount_socketio
+
+
+class _RestCORSMiddleware:
+    """Apply FastAPI CORS headers to HTTP routes while letting Socket.IO own `/socket.io` CORS."""
+
+    def __init__(self, app: ASGIApp, **cors_kwargs: Any) -> None:
+        self._plain_app = app
+        self._cors_app = CORSMiddleware(app, **cors_kwargs)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope.get("path", "").startswith("/socket.io"):
+            await self._plain_app(scope, receive, send)
+            return
+        await self._cors_app(scope, receive, send)
 
 
 def create_app() -> FastAPI:
@@ -20,7 +37,7 @@ def create_app() -> FastAPI:
     )
 
     app.add_middleware(
-        CORSMiddleware,
+        _RestCORSMiddleware,
         allow_origins=settings.CORS_ORIGINS,
         allow_credentials=True,
         allow_methods=["*"],

@@ -227,17 +227,11 @@ export function TodaysPlanView() {
           <div className="flex flex-col gap-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700">
-                    <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
-                    Today&apos;s Plan
-                  </span>
-                  {plan ? (
-                    <span className="text-xs text-slate-500">
-                      {formatPlanDate(plan.plan_date)}
-                    </span>
-                  ) : null}
-                </div>
+                {plan ? (
+                  <p className="text-xs font-medium text-slate-500">
+                    {formatPlanDate(plan.plan_date)}
+                  </p>
+                ) : null}
 
                 <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
                   {greetingForNow()}, {firstName}

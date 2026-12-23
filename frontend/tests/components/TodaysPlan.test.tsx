@@ -114,7 +114,7 @@ describe("TodaysPlanView", () => {
     expect(await screen.findByText("Action item 1")).toBeInTheDocument();
     expect(screen.getByText("Action item 10")).toBeInTheDocument();
     expect(screen.queryByText("Action item 11")).not.toBeInTheDocument();
-    expect(screen.getByText("Gemini AI")).toBeInTheDocument();
+    expect(screen.queryByText("Gemini AI")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /See all \(2 more\)/i }));
 
@@ -173,12 +173,49 @@ describe("TodaysPlanView", () => {
     });
 
     const logBtn = await screen.findByRole("button", { name: "Log activity" });
+    expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
     fireEvent.click(logBtn);
 
     await waitFor(() => {
       expect(mockApiFetch).toHaveBeenCalledWith(
         "/api/v1/activities",
         expect.objectContaining({ method: "POST" }),
+      );
+    });
+  });
+
+  it("allows undoing a completed item from the floating toast", async () => {
+    const item = makeItem(3);
+    const donePlan = makePlan([{ ...item, status: "done" }]);
+    const pendingPlan = makePlan([item]);
+
+    mockApiFetch.mockImplementation(
+      (path: string, opts?: { method?: string; body?: { status?: string } }) => {
+        if (path === "/api/v1/todays-plan") return Promise.resolve(pendingPlan);
+        if (path === "/api/v1/todays-plan/items/item-3" && opts?.method === "PATCH") {
+          return Promise.resolve(
+            opts.body?.status === "done" ? donePlan : pendingPlan,
+          );
+        }
+        return Promise.resolve({});
+      },
+    );
+
+    renderView();
+
+    fireEvent.click(
+      await screen.findByRole("checkbox", { name: /Mark "Action item 3" done/i }),
+    );
+    const undoBtn = await screen.findByRole("button", { name: "Undo" });
+    fireEvent.click(undoBtn);
+
+    await waitFor(() => {
+      expect(mockApiFetch).toHaveBeenCalledWith(
+        "/api/v1/todays-plan/items/item-3",
+        expect.objectContaining({
+          method: "PATCH",
+          body: expect.objectContaining({ status: "pending" }),
+        }),
       );
     });
   });

@@ -12,7 +12,6 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
 import {
   LearnMoreLink,
   OVERVIEW_EASE,
@@ -33,11 +32,7 @@ import {
 import { PlanChecklistItem } from "@/features/todays-plan/components/PlanChecklistItem";
 import { useAuthStore } from "@/stores/auth-store";
 import { toast } from "@/stores/toast-store";
-import type {
-  DailyPlanItem,
-  PlanEngine,
-  PlanItemStatus,
-} from "@/types/todays-plan";
+import type { DailyPlanItem, PlanItemStatus } from "@/types/todays-plan";
 
 const DEFAULT_VISIBLE_COUNT = 10;
 
@@ -53,12 +48,6 @@ const FILTERS: Array<{ id: FilterId; label: string }> = [
 ];
 
 const OUTREACH_ACTIONS = new Set(["call", "whatsapp", "email", "meeting"]);
-
-function engineLabel(engine: PlanEngine) {
-  if (engine === "gemini") return "Gemini AI";
-  if (engine === "openrouter") return "OpenRouter AI";
-  return "Smart Rules";
-}
 
 function formatPlanDate(dateStr: string) {
   const [y, m, d] = dateStr.split("-").map(Number);
@@ -101,7 +90,7 @@ export function TodaysPlanView() {
 
   useEffect(() => {
     if (!logPromptItem) return;
-    const timer = window.setTimeout(() => setLogPromptItem(null), 9000);
+    const timer = window.setTimeout(() => setLogPromptItem(null), 3000);
     return () => window.clearTimeout(timer);
   }, [logPromptItem]);
 
@@ -153,7 +142,7 @@ export function TodaysPlanView() {
       { itemId: item.id, status, snoozed_until: snoozedUntil },
       {
         onSuccess: () => {
-          if (status === "done" && OUTREACH_ACTIONS.has(item.action_type) && (item.lead_id || item.deal_id)) {
+          if (status === "done") {
             setLogPromptItem(item);
           } else if (status === "snoozed") {
             toast.info("Snoozed. It will return automatically when due.");
@@ -200,6 +189,20 @@ export function TodaysPlanView() {
     );
   }
 
+  function handleUndoDone() {
+    if (!logPromptItem) return;
+    const item = logPromptItem;
+    setLogPromptItem(null);
+    updateItem.mutate(
+      { itemId: item.id, status: "pending", snoozed_until: null },
+      {
+        onError: () => {
+          toast.error("Couldn't undo that checklist item. Please try again.");
+        },
+      },
+    );
+  }
+
   function handleConfirmLogActivity() {
     if (!logPromptItem) return;
     const item = logPromptItem;
@@ -219,8 +222,8 @@ export function TodaysPlanView() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-16">
-        {/* Hero header card matching /overview polish */}
-        <TiltSpotlightCard className="p-6 sm:p-7">
+        {/* Static hero header card (no hover tilt/spotlight) */}
+        <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-[0_1px_2px_rgba(36,22,21,0.04)] sm:p-7">
           <div className="flex flex-col gap-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 space-y-2">
@@ -229,9 +232,6 @@ export function TodaysPlanView() {
                     <Sparkles className="h-3.5 w-3.5" strokeWidth={1.8} />
                     Today&apos;s Plan
                   </span>
-                  {plan ? (
-                    <Badge tone="neutral">{engineLabel(plan.engine)}</Badge>
-                  ) : null}
                   {plan ? (
                     <span className="text-xs text-slate-500">
                       {formatPlanDate(plan.plan_date)}
@@ -347,7 +347,7 @@ export function TodaysPlanView() {
               </div>
             </div>
           </div>
-        </TiltSpotlightCard>
+        </section>
 
         {/* Filter chips */}
         {plan && plan.items.length > 0 ? (
@@ -547,37 +547,56 @@ export function TodaysPlanView() {
           </section>
         ) : null}
 
-        {/* Option A: non-blocking Log Activity toast prompt on check-off */}
+        {/* Floating 3-second Undo (and optional Log Activity) prompt on check-off */}
         <AnimatePresence>
           {logPromptItem ? (
             <motion.div
+              role="status"
               initial={{ opacity: 0, y: 18, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.96 }}
               transition={OVERVIEW_SPRING}
-              className="fixed bottom-5 left-1/2 z-50 flex w-[min(92vw,440px)] -translate-x-1/2 items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-900 px-4 py-3 text-white shadow-xl"
+              className="fixed bottom-5 left-1/2 z-50 flex w-[min(92vw,460px)] -translate-x-1/2 items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-900 px-4 py-3 text-white shadow-xl"
             >
               <div className="min-w-0">
                 <p className="truncate text-xs font-semibold">
                   Marked done: {logPromptItem.entity_label}
                 </p>
-                <p className="text-[11px] text-slate-300">
-                  Log this {logPromptItem.action_type} to communication history?
-                </p>
+                {OUTREACH_ACTIONS.has(logPromptItem.action_type) &&
+                (logPromptItem.lead_id || logPromptItem.deal_id) ? (
+                  <p className="text-[11px] text-slate-300">
+                    Log this {logPromptItem.action_type} or undo within 3 seconds.
+                  </p>
+                ) : (
+                  <p className="text-[11px] text-slate-300">
+                    Undo within 3 seconds.
+                  </p>
+                )}
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={handleConfirmLogActivity}
-                  disabled={logActivity.isPending}
-                  className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-100"
+                  onClick={handleUndoDone}
+                  disabled={updateItem.isPending}
+                  className="rounded-lg border border-slate-600 px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-slate-800"
                 >
-                  Log activity
+                  Undo
                 </button>
+                {OUTREACH_ACTIONS.has(logPromptItem.action_type) &&
+                (logPromptItem.lead_id || logPromptItem.deal_id) ? (
+                  <button
+                    type="button"
+                    onClick={handleConfirmLogActivity}
+                    disabled={logActivity.isPending}
+                    className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-100"
+                  >
+                    Log activity
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => setLogPromptItem(null)}
-                  aria-label="Dismiss log activity prompt"
+                  aria-label="Dismiss prompt"
                   className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
                 >
                   <X className="h-4 w-4" />

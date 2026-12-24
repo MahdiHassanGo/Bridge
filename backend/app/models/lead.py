@@ -126,6 +126,7 @@ class Lead(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, VersionMixin, B
     # Feature 3 (Lead Scoring) writes these; history lives in lead_score_history.
     score: Mapped[int | None] = mapped_column(SmallInteger)
     score_band: Mapped[str | None] = mapped_column(String(8))
+    score_breakdown: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     scored_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Feature 6 (Follow-Up Engine) reads this for inactive-lead scans.
     last_activity_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

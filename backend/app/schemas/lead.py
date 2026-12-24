@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from typing import Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -104,6 +104,8 @@ class LeadRead(BaseModel):
     tags: list[str]
     score: int | None = None
     score_band: str | None = None
+    score_breakdown: dict[str, Any] | None = None
+    scored_at: datetime | None = None
     version: int
     contact: ContactBrief
     company: CompanyBrief | None = None

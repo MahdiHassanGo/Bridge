@@ -18,6 +18,7 @@ import {
   LeadTable,
 } from "@/features/leads/components/LeadList";
 import { NewLeadPanel } from "@/features/leads/components/NewLeadPanel";
+import { PrioritizedLeads } from "@/features/lead-scoring/components/PrioritizedLeads";
 import { ErrorBanner, SelectField } from "@/features/leads/components/fields";
 import { LEAD_STATUSES } from "@/features/leads/format";
 import { useMediaQuery } from "@/features/leads/useMediaQuery";
@@ -41,6 +42,7 @@ export function LeadsBoard() {
   const [sourceId, setSourceId] = useState("");
   const [ownerId, setOwnerId] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [showPriority, setShowPriority] = useState(false);
   const deferredSearch = useDeferredValue(search);
 
   const sourcesQuery = useLeadSourcesQuery();
@@ -74,6 +76,14 @@ export function LeadsBoard() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant={showPriority ? "primary" : "secondary"}
+            onClick={() => setShowPriority((value) => !value)}
+            className="flex-1 whitespace-nowrap"
+          >
+            {showPriority ? "Back to all leads" : "Priority view"}
+          </Button>
           <Link
             href="/leads/capture"
             className="inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-field bg-white px-4 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
@@ -101,6 +111,9 @@ export function LeadsBoard() {
         />
       ) : null}
 
+      {showPriority ? (
+        <PrioritizedLeads />
+      ) : (
       <Card className="overflow-hidden !p-0">
         <div className="flex flex-col gap-4 p-4 md:px-6 md:py-5">
           <div
@@ -245,6 +258,7 @@ export function LeadsBoard() {
           </div>
         )}
       </Card>
+      )}
     </div>
   );
 }

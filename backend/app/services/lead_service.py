@@ -14,6 +14,7 @@ from app.models.mixins import utcnow
 from app.models.user import User, UserRole
 from app.schemas.lead import LeadAssign, LeadCreate, LeadUpdate
 from app.services.contact_service import build_contact, escape_like
+from app.services.lead_scoring import recalculate_lead_score
 from app.services.notification_service import create_notification, dispatch_notification
 from app.services.pagination import decode_cursor, encode_cursor
 from app.services.pipeline_service import ensure_deal_for_lead, sync_deal_from_lead
@@ -106,6 +107,7 @@ async def create_lead(db: AsyncSession, user: User, payload: LeadCreate) -> Lead
         team_id=owner.team_id,
         created_by=user.id,
     )
+    await recalculate_lead_score(db, lead, trigger="created")
     db.add(lead)
     await db.flush()
     await ensure_deal_for_lead(db, lead, created_by=user.id)
@@ -221,6 +223,7 @@ async def update_lead(
             lead.converted_at = None
 
     await sync_deal_from_lead(db, lead, changed_by=user.id)
+    await recalculate_lead_score(db, lead, trigger="updated")
     await _commit_versioned(db)
     return await get_lead(db, user, lead_id)
 

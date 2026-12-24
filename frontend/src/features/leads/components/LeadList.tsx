@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
+import { LeadScoreBadge } from "@/features/lead-scoring/components/LeadScoreBadge";
 import { SourceBadge } from "@/features/leads/components/SourceBadge";
 import {
   formatBudget,
@@ -52,9 +53,12 @@ export function LeadTable({ leads }: { leads: Lead[] }) {
                 </p>
               </td>
               <td className="py-3 pr-4">
-                <Badge tone={statusTone(lead.status)}>
-                  {statusLabel(lead.status)}
-                </Badge>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Badge tone={statusTone(lead.status)}>
+                    {statusLabel(lead.status)}
+                  </Badge>
+                  <LeadScoreBadge score={lead.score} band={lead.score_band} />
+                </div>
               </td>
               <td className="py-3 pr-4 tabular-nums text-slate-700">
                 {formatBudget(lead)}
@@ -92,7 +96,8 @@ export function LeadCards({ leads }: { leads: Lead[] }) {
             >
               {lead.title}
             </Link>
-            <span className="shrink-0">
+            <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+              <LeadScoreBadge score={lead.score} band={lead.score_band} />
               <Badge tone={statusTone(lead.status)}>
                 {statusLabel(lead.status)}
               </Badge>

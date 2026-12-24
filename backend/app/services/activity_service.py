@@ -19,6 +19,7 @@ from app.schemas.activity import (
     ActivityUpdate,
 )
 from app.services.contact_service import escape_like
+from app.services.lead_scoring import recalculate_lead_score
 from app.services.pagination import decode_cursor, encode_cursor
 
 ACTIVITY_LOAD = (
@@ -112,6 +113,8 @@ async def create_activity(db: AsyncSession, user: User, payload: ActivityCreate)
     if lead is not None:
         if lead.last_activity_at is None or occurred_at > lead.last_activity_at:
             lead.last_activity_at = occurred_at
+        await db.flush()
+        await recalculate_lead_score(db, lead, trigger="activity")
 
     await db.commit()
     return await get_activity(db, user, activity.id)
@@ -244,6 +247,10 @@ async def update_activity(
     await db.flush()
     if "occurred_at" in sent and activity.lead_id is not None:
         await _recompute_lead_last_activity(db, activity.lead_id)
+    if activity.lead_id is not None:
+        lead = await db.get(Lead, activity.lead_id)
+        if lead is not None:
+            await recalculate_lead_score(db, lead, trigger="activity")
 
     await db.commit()
     return await get_activity(db, user, activity_id)
@@ -256,4 +263,7 @@ async def delete_activity(db: AsyncSession, user: User, activity_id: uuid.UUID) 
     await db.flush()
     if lead_id is not None:
         await _recompute_lead_last_activity(db, lead_id)
+        lead = await db.get(Lead, lead_id)
+        if lead is not None:
+            await recalculate_lead_score(db, lead, trigger="activity")
     await db.commit()

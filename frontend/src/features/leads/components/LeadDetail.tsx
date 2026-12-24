@@ -10,6 +10,8 @@ import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Input } from "@/components/ui/Input";
 import { ApiError } from "@/lib/api";
+import { LeadScoreBadge } from "@/features/lead-scoring/components/LeadScoreBadge";
+import { LeadScoreBreakdown } from "@/features/lead-scoring/components/LeadScoreBreakdown";
 import { LeadDeal } from "@/features/lost-deals/DealForms";
 import { ActivityLogForm } from "@/features/communications/components/ActivityLogForm";
 import { StorySoFar } from "@/features/summarizer/StorySoFar";
@@ -275,6 +277,7 @@ export function LeadDetail({ leadId }: { leadId: string }) {
                 <Badge tone={statusTone(lead.status)}>
                   {statusLabel(lead.status)}
                 </Badge>
+                <LeadScoreBadge score={lead.score} band={lead.score_band} />
               </div>
               <p className="mt-1 break-words text-sm text-slate-600">
                 {contact.full_name}
@@ -364,6 +367,14 @@ export function LeadDetail({ leadId }: { leadId: string }) {
         </div>
 
         <div className="flex flex-col gap-6">
+          <Card>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="text-base font-medium text-slate-900">Lead score</h2>
+              <LeadScoreBadge score={lead.score} band={lead.score_band} />
+            </div>
+            <LeadScoreBreakdown breakdown={lead.score_breakdown} defaultOpen />
+          </Card>
+
           <Card>
             <h2 className="mb-4 text-base font-medium text-slate-900">Summary</h2>
             <dl className="flex flex-col gap-3 text-sm">

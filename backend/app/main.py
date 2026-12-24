@@ -1,4 +1,14 @@
+import asyncio
+import os
+import sys
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Any
+
+import helpers.date_helper
+import helpers.file_helper
+import helpers.string_helper
+import helpers.validation_helper
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,6 +19,30 @@ from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.deps import DbSession
 from app.realtime.sio import mount_socketio
+from app.services import follow_up_engine
+
+
+def _follow_up_sweep_disabled() -> bool:
+    flag = os.getenv("DISABLE_FOLLOW_UP_SWEEP", "").strip().lower()
+    if flag in {"1", "true", "yes", "on"}:
+        return True
+    return "pytest" in sys.modules or bool(os.getenv("PYTEST_CURRENT_TEST"))
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    sweep_task: asyncio.Task[None] | None = None
+    if not _follow_up_sweep_disabled():
+        sweep_task = asyncio.create_task(follow_up_engine.reminder_sweep_loop())
+    try:
+        yield
+    finally:
+        if sweep_task is not None:
+            sweep_task.cancel()
+            try:
+                await sweep_task
+            except asyncio.CancelledError:
+                pass
 
 
 class _RestCORSMiddleware:
@@ -34,6 +68,7 @@ def create_app() -> FastAPI:
         openapi_url=f"{settings.API_V1_PREFIX}/openapi.json",
         docs_url="/docs",
         redoc_url="/redoc",
+        lifespan=lifespan,
     )
 
     app.add_middleware(

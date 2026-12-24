@@ -7,6 +7,7 @@ from app.api.v1.endpoints import (
     auth,
     contacts,
     deals,
+    follow_ups,
     interaction_summary,
     lead_capture,
     lead_scoring,
@@ -26,6 +27,7 @@ api_router.include_router(lead_scoring.router)
 api_router.include_router(contacts.router)
 api_router.include_router(analytics.router)
 api_router.include_router(activities.router)
+api_router.include_router(follow_ups.router)
 api_router.include_router(pipeline.router)
 api_router.include_router(assistant.router)
 api_router.include_router(interaction_summary.router)

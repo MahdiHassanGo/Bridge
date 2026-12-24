@@ -23,6 +23,13 @@ from app.models.follow_up import (
 )
 from app.models.lead import Lead, LeadSource, LeadStatus
 from app.models.notification import Notification
+from app.models.quotation import (
+    DiscountType,
+    DocumentSequence,
+    Quotation,
+    QuotationItem,
+    QuotationStatus,
+)
 from app.models.team import Team
 from app.models.user import User, UserRole
 
@@ -39,6 +46,11 @@ __all__ = [
     "Contact",
     "ContactIdentifier",
     "ConversationImport",
+    "DiscountType",
+    "DocumentSequence",
+    "Quotation",
+    "QuotationItem",
+    "QuotationStatus",
     "DailyPlan",
     "DailyPlanItem",
     "IdentifierKind",

@@ -14,6 +14,13 @@ from app.models.daily_plan import (
     PlanStatus,
 )
 from app.models.deal import Deal, DealStageHistory, LostReason, Pipeline, PipelineStage
+from app.models.follow_up import (
+    FollowUpPriority,
+    FollowUpSource,
+    FollowUpStatus,
+    FollowUpTask,
+    FollowUpType,
+)
 from app.models.lead import Lead, LeadSource, LeadStatus
 from app.models.notification import Notification
 from app.models.team import Team
@@ -38,6 +45,11 @@ __all__ = [
     "ImportStatus",
     "Deal",
     "DealStageHistory",
+    "FollowUpPriority",
+    "FollowUpSource",
+    "FollowUpStatus",
+    "FollowUpTask",
+    "FollowUpType",
     "LostReason",
     "Pipeline",
     "PipelineStage",

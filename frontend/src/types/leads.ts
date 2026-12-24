@@ -1,3 +1,5 @@
+import type { ScoreBreakdown } from "@/features/lead-scoring/types";
+
 export type LeadStatus =
   | "new"
   | "contacted"
@@ -43,6 +45,8 @@ export interface Lead {
   tags: string[];
   score: number | null;
   score_band: "hot" | "warm" | "cold" | null;
+  score_breakdown?: ScoreBreakdown | null;
+  scored_at?: string | null;
   version: number;
   contact: ContactBrief;
   company: CompanyBrief | null;

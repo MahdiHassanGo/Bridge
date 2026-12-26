@@ -10,6 +10,20 @@
 - **API Docs (Swagger):** https://bridge-s92e.onrender.com/docs
 - **Health Check:** https://bridge-s92e.onrender.com/health
 
+## Demo Accounts
+Seeded synthetic accounts for testing role-based access (do not use for real customer data):
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin (sees all 225 leads) | `bulk.admin@bridge.demo` | `Password123!` |
+| Manager (Dhaka North) | `bulk.head.dn@bridge.demo` | `Password123!` |
+| Manager (Dhaka South) | `bulk.head.ds@bridge.demo` | `Password123!` |
+| Manager (Chattogram) | `bulk.head.ctg@bridge.demo` | `Password123!` |
+| Manager (Sylhet) | `bulk.head.syl@bridge.demo` | `Password123!` |
+| Sales Reps (own leads only) | `bulk.rep1@bridge.demo` … `bulk.rep7@bridge.demo` | `Password123!` |
+
+> Note: The Render Free backend sleeps after inactivity, so the first request may take ~30 seconds. Open `/health` first if login times out on cold start.
+
 ---
 
 ## Local Setup (Quick Start)

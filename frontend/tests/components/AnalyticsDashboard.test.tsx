@@ -123,12 +123,12 @@ describe("AnalyticsDashboard", () => {
     expect(screen.getByText("All teams")).toBeInTheDocument();
     expect((await screen.findAllByText("BDT 80,00,000")).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("WhatsApp").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("Nafis Karim")).toBeInTheDocument();
-    expect(
-      screen.getByText(/Deals, closed revenue, and stage-funnel metrics/i),
-    ).toBeInTheDocument();
-
+    expect(screen.getByText("Monthly leads by source")).toBeInTheDocument();
     const user = userEvent.setup();
+    await user.click(screen.getByRole("tab", { name: "Detailed Reports" }));
+    expect(screen.getByText("Nafis Karim")).toBeInTheDocument();
+    expect(screen.getByText(/Deal and closed revenue metrics are not included/i)).toBeInTheDocument();
+
     await user.selectOptions(screen.getByLabelText("Period"), "7d");
 
     await waitFor(() => {

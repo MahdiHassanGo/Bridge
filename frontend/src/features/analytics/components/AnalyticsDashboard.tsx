@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { VisualOverview } from "./VisualOverview";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { useAnalyticsDashboardQuery } from "@/features/analytics/api";
@@ -117,6 +118,7 @@ function BarList({
 
 export function AnalyticsDashboard() {
   const user = useAuthStore((state) => state.user);
+  const [view, setView] = useState<"visual" | "reports">("visual");
   const [period, setPeriod] = useState<AnalyticsPeriod>("90d");
   const [sourceId, setSourceId] = useState("");
 
@@ -185,6 +187,14 @@ export function AnalyticsDashboard() {
         </div>
       </div>
 
+      <div role="tablist" aria-label="Analytics views" className="flex w-fit gap-1 rounded-xl bg-slate-100 p-1">
+        {([ ["visual", "Visual Overview"], ["reports", "Detailed Reports"] ] as const).map(([value, label]) => (
+          <button key={value} type="button" role="tab" aria-selected={view === value} onClick={() => setView(value)} className={`rounded-lg px-4 py-2 text-sm font-medium transition ${view === value ? "bg-white text-blue-700 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+
       {dashboardQuery.isLoading ? (
         <Card>
           <p className="py-12 text-center text-sm text-slate-500">
@@ -200,57 +210,59 @@ export function AnalyticsDashboard() {
       ) : data ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Card>
-              <p className="text-xs font-medium text-slate-500">Total leads</p>
-              <p className="mt-2 text-3xl font-medium tabular-nums text-slate-900">
+            <Card className="overflow-hidden border-0 bg-gradient-to-br from-[#f04a81] to-[#a05be2] text-white shadow-lg shadow-slate-200/70">
+              <p className="text-xs font-medium text-white/80">Total leads</p>
+              <p className="mt-2 text-3xl font-medium tabular-nums text-white">
                 {data.kpis.total_leads}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-white/80">
                 {data.kpis.active_contacts} unique contacts
               </p>
             </Card>
 
-            <Card>
-              <p className="text-xs font-medium text-slate-500">
+            <Card className="overflow-hidden border-0 bg-gradient-to-br from-[#8d5bdd] to-[#6359ca] text-white shadow-lg shadow-slate-200/70">
+              <p className="text-xs font-medium text-white/80">
                 Conversion rate
               </p>
-              <p className="mt-2 text-3xl font-medium tabular-nums text-blue-700">
+              <p className="mt-2 text-3xl font-medium tabular-nums text-white">
                 {data.kpis.conversion_rate}%
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-white/80">
                 {data.kpis.converted_leads} converted ·{" "}
                 {data.kpis.qualified_leads} qualified
               </p>
             </Card>
 
-            <Card>
-              <p className="text-xs font-medium text-slate-500">
+            <Card className="overflow-hidden border-0 bg-gradient-to-br from-[#1fb5ce] to-[#4789e5] text-white shadow-lg shadow-slate-200/70">
+              <p className="text-xs font-medium text-white/80">
                 Active lead budget
               </p>
-              <p className="mt-2 text-2xl font-medium tabular-nums text-slate-900">
+              <p className="mt-2 text-2xl font-medium tabular-nums text-white">
                 {formatBdt(data.kpis.pipeline_budget_bdt)}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-white/80">
                 Excludes unqualified leads
               </p>
             </Card>
 
-            <Card>
-              <p className="text-xs font-medium text-slate-500">Hot leads</p>
-              <p className="mt-2 text-3xl font-medium tabular-nums text-slate-900">
+            <Card className="overflow-hidden border-0 bg-gradient-to-br from-[#ffb02e] to-[#fa7850] text-white shadow-lg shadow-slate-200/70">
+              <p className="text-xs font-medium text-white/80">Hot leads</p>
+              <p className="mt-2 text-3xl font-medium tabular-nums text-white">
                 {data.kpis.hot_leads}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-white/80">
                 {data.kpis.new_leads} new awaiting outreach
               </p>
             </Card>
           </div>
 
+          {view === "visual" ? (
+            <VisualOverview data={data} period={period} onSelectSource={setSourceId} />
+          ) : (
+          <>
           {!data.pipeline_ready ? (
             <div className="rounded-lg border border-slate-200 bg-slate-100 px-4 py-2.5 text-xs text-slate-600">
-              Showing live lead metrics. Deals, closed revenue, and stage-funnel
-              metrics unlock automatically once the Sales Pipeline module
-              (`feature/sales-pipeline`) merges.
+              Showing lead metrics. Deal and closed revenue metrics are not included in this report.
             </div>
           ) : null}
 
@@ -426,6 +438,8 @@ export function AnalyticsDashboard() {
               </div>
             )}
           </Card>
+          </>
+          )}
         </>
       ) : null}
     </div>
